@@ -46,4 +46,4 @@ The project uses Expo SDK 57, the newest that Expo Go on the App Store could ope
 
 ## Credits
 
-Hanken Grotesk and, on type tags, Fira Sans (both SIL Open Font License). Button icons from Material Design Icons (Apache 2.0). Type and stat colors, and the Pokémon page layout follow [Pokémon Database](https://pokemondb.net). The library follows [Delta](https://faq.deltaemulator.com). Walkthrough order checked against [Unbound Wiki](https://unboundwiki.com) and [Bulbapedia](https://bulbapedia.bulbagarden.net). Pokémon belongs to Nintendo, Creatures and GAME FREAK. This is a fan project with no link to them.
+Hanken Grotesk and, on type tags, Fira Sans (both SIL Open Font License). Button icons from Material Design Icons (Apache 2.0). Type and stat colors, and the Pokémon page layout follow [Pokémon Database](https://pokemondb.net). The library follows [Delta](https://faq.deltaemulator.com). Walkthrough order checked against [Unbound Wiki](https://unboundwiki.com) and [Bulbapedia](https://bulbapedia.bulbagarden.net). Pokémon names and images are © Nintendo, Creatures Inc. and GAME FREAK inc. Moxie is a free fan project, not affiliated with or endorsed by them.

@@ -40,6 +40,7 @@ export function Shelf({ entries, busy, error, add, open, remove, drop }: { entri
       {!empty && !!q && !list.length && <T c="soft" style={{ textAlign: 'center' }}>No games match.</T>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{list.map((e) => <Cover key={e.id} e={e} size={size} busy={!!busy} open={() => open(e)} more={() => setMenu(e)} />)}</View>
       <T s={14} c="soft" style={{ textAlign: 'center', marginTop: 'auto', alignSelf: 'center', maxWidth: 520 }}>Supports English Pokémon GBA games and many hacks of them, as .gba or .zip. Games stay on this device and are never uploaded.</T>
+      <T s={13} c="soft" style={{ textAlign: 'center', alignSelf: 'center', maxWidth: 520, marginTop: -10 }}>Moxie is a free fan project, not affiliated with or endorsed by Nintendo. Pokémon names and images are © Nintendo, Creatures Inc. and GAME FREAK inc.</T>
     </ScrollView>
     {menu && <Modal visible transparent animationType="fade" onRequestClose={() => setMenu(null)}><Pressable aria-label="Close" onPress={() => setMenu(null)} style={{ flex: 1, backgroundColor: t.veil, alignItems: 'center', justifyContent: 'center', padding: 24 }}><View style={{ width: '100%', maxWidth: 320, backgroundColor: t.card, borderRadius: 16, overflow: 'hidden' }}>
       <View style={{ padding: 14, alignItems: 'center' }}><T w={600} style={{ textAlign: 'center' }}>{heading(menu).title}</T>{!!heading(menu).version && <T s={14} c="soft">{heading(menu).version}</T>}<T s={14} c="soft">{menu.pokemon} Pokémon, {menu.bosses} bosses</T></View>
