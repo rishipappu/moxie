@@ -19,7 +19,7 @@
       "package": "com.example.moxie",
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
-        "backgroundColor": "#c62a31"
+        "backgroundColor": "#fff3cf"
       }
     },
     "web": {

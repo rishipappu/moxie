@@ -65,7 +65,7 @@ export function Choice({ on, label, icon, onPress, link }: { on?: boolean; label
 
 // ---------- Artwork ----------
 /** The mark with the name beside it. */
-export const Wordmark = ({ s = 25 }: { s?: number }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo size={44} /><T s={s} w={600} c="headInk" lines={1} style={{ letterSpacing: -0.6 }}>Moxie</T></View>;
+export const Wordmark = ({ s = 25 }: { s?: number }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo size={48} /><T s={s} w={600} c="headInk" lines={1} style={{ letterSpacing: -0.6 }}>Moxie</T></View>;
 export function Art({ uri, size, alt = '' }: { uri: string; size: number; alt?: string }) {
   if (!uri) return <View style={{ width: size, height: size }} />;
   return <Image source={{ uri }} {...(alt ? { accessibilityLabel: alt, role: 'img' } : { 'aria-hidden': true })} resizeMode="contain" fadeDuration={0} style={[{ width: size, height: size }, web && ({ imageRendering: 'pixelated' } as object)]} />;
