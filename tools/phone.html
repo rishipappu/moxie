@@ -1,0 +1,35 @@
+<style>
+  html { overflow: hidden; background: #f4ecd8; display: flex; align-items: center; justify-content: center; gap: 72px; }
+  aside { display: none; }
+  html[style*="scheme: dark"] { background: #0c0c0b; }
+  @media (min-width: 600px) {
+    body { flex: none; width: 390px !important; height: min(844px, calc(100vh - 48px)) !important; margin: 0; position: relative; transform: translateZ(0); overflow: hidden; border-radius: 52px; box-shadow: 0 0 0 11px #161718, 0 0 0 13px #8a7f68, 0 28px 60px rgba(70, 48, 10, .35); order: 2; }
+    .bar { position: absolute; z-index: 9999; pointer-events: none; color: #241a05; font: 400 16px HankenGrotesk_600SemiBold, sans-serif; }
+    .time { top: 17px; left: 46px; } .cell { top: 19px; right: 34px; }
+    .isle { top: 12px; left: 50%; width: 112px; height: 32px; margin-left: -56px; border-radius: 20px; background: #000; }
+    .home { bottom: 8px; left: 50%; width: 134px; height: 5px; margin-left: -67px; border-radius: 3px; background: currentColor; opacity: .8; }
+  }
+  @media (max-width: 599px) { .bar { display: none; } }
+  @media (min-width: 960px) {
+    aside { display: block; order: 1; width: 300px; color: #1f1c17; font: 400 18px/1.5 HankenGrotesk_400Regular, sans-serif; }
+    aside h1 { font: 400 40px/1.1 HankenGrotesk_600SemiBold, sans-serif; letter-spacing: -.8px; margin: 0 0 16px; } aside p { margin: 0 0 14px; }
+  }
+  html[style*="scheme: dark"] .bar:not(.isle) { color: #fff; }
+  html[style*="scheme: dark"] aside { color: #f6f3ee; }
+</style>
+<script>
+  // Tell the app it is on a phone: the size of the drawn screen, and the room its bars take.
+  if (innerWidth >= 600) {
+    const view = new EventTarget();
+    Object.defineProperties(view, { width: { get: () => 390 }, height: { get: () => Math.min(844, innerHeight - 48) }, scale: { value: 1 }, offsetTop: { value: 0 }, offsetLeft: { value: 0 } });
+    addEventListener('resize', () => view.dispatchEvent(new Event('resize')));
+    Object.defineProperty(window, 'visualViewport', { value: view, configurable: true });
+    window.phoneEdges = { top: 50, bottom: 24, left: 0, right: 0 };
+  }
+  addEventListener('DOMContentLoaded', () => {
+    document.body.insertAdjacentHTML('beforeend', '<div class="bar time" aria-hidden="true">9:41</div><div class="bar isle"></div><svg class="bar cell" aria-hidden="true" width="50" height="14" viewBox="0 0 50 14" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5" width="3" height="8" rx="1"/><rect x="10" y="2" width="3" height="11" rx="1"/><rect x="20" y="1.5" width="24" height="11" rx="3.5" fill="none" stroke="currentColor"/><rect x="22" y="3.5" width="20" height="7" rx="2"/><rect x="45.500" y="5" width="2" height="4" rx="1"/></svg><div class="bar home"></div>');
+    const note = document.createElement('aside');
+    note.innerHTML = '<h1>Moxie on a phone</h1><p>This is the phone app, running in your browser. Everything in it works.</p><p>Press + in the top right of the phone and choose one of your ROMs to start. It stays in this browser.</p>';
+    document.documentElement.append(note);
+  });
+</script>

@@ -1,0 +1,41 @@
+{
+  "name": "moxie",
+  "version": "2.0.0",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start",
+    "ios": "expo start --ios",
+    "android": "expo start --android",
+    "web": "expo start --web",
+    "build:web": "expo export -p web --output-dir build/web && node tools/single-file.mjs",
+    "check:native": "expo export -p ios -p android --output-dir build/native",
+    "types": "tsc --noEmit",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@expo-google-fonts/fira-sans": "^0.4.1",
+    "@expo-google-fonts/hanken-grotesk": "^0.4.3",
+    "@expo/metro-runtime": "~57.0.19",
+    "expo": "~57.0.34",
+    "expo-document-picker": "~57.0.3",
+    "expo-file-system": "~57.0.7",
+    "expo-font": "~57.0.4",
+    "expo-status-bar": "~57.0.1",
+    "fflate": "^0.8.2",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "react-native": "0.86.3",
+    "react-native-safe-area-context": "~5.7.0",
+    "react-native-svg": "15.15.4",
+    "react-native-web": "~0.21.0"
+  },
+  "devDependencies": {
+    "@mdi/js": "^7.4.47",
+    "@types/node": "^22",
+    "@types/react": "~19.2.0",
+    "expect": "^30.5.2",
+    "tsx": "^4",
+    "typescript": "~5.9.3"
+  }
+}

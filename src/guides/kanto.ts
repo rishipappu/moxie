@@ -1,0 +1,31 @@
+import type { Guide } from './types';
+
+export const kanto: Guide = {
+  name: 'Kanto',
+  source: { label: 'Full FireRed and LeafGreen walkthrough on Bulbapedia', url: 'https://bulbapedia.bulbagarden.net/wiki/Appendix:FireRed_and_LeafGreen_walkthrough' },
+  steps: [
+    { title: 'Get your first Pokémon', text: 'Walk into the grass north of [[place:Pallet Town]]. Professor Oak takes you to his lab, where you choose one of three. Your rival takes the one that beats yours and battles you.', fights: ['Rival@Pallet'] },
+    { title: 'Deliver Oak’s Parcel', text: 'Take [[place:Route 1]] to [[place:Viridian City]], pick up [[item:Oak’s Parcel]] at the shop and bring it back. You get the Pokédex.' },
+    { title: 'Optional rival battle on Route 22', text: 'Your rival waits on [[place:Route 22]], west of Viridian City. You can skip this one.', fights: ['Rival@Route 22'] },
+    { title: 'Win the Boulder Badge', text: 'Cross [[place:Viridian Forest]] to [[place:Pewter City]]. The badge lets you use [[item:HM05|Flash]].', fights: ['Brock'] },
+    { title: 'Go through Mt. Moon', text: 'Take [[place:Route 3]] to [[place:Mt. Moon]]. Beat the grunts and choose one of two fossils on the lowest floor.' },
+    { title: 'Win the Cascade Badge', text: 'The second Gym is in [[place:Cerulean City]]. The badge lets you use [[item:HM01|Cut]].', fights: ['Misty'] },
+    { title: 'Visit Bill', text: 'Your rival blocks the bridge north of Cerulean. Cross [[place:Route 24]] and [[place:Route 25]] to Bill’s cottage and get the [[item:S.S. Ticket]].', fights: ['Rival@Cerulean'] },
+    { title: 'Board the S.S. Anne', text: 'Go south to [[place:Vermilion City]]. Beat your rival on the [[place:S.S. Anne]], then help the captain and get [[item:HM01|Cut]].', fights: ['Rival@S.S. Anne'] },
+    { title: 'Win the Thunder Badge', text: 'Cut the tree outside the Vermilion Gym. The badge lets you use [[item:HM02|Fly]].', fights: ['Lt. Surge'] },
+    { title: 'Cross Rock Tunnel', text: 'Take [[place:Route 9]] to [[place:Rock Tunnel]] and on to [[place:Lavender Town]]. One of Oak’s aides on [[place:Route 2]] gives you [[item:HM05|Flash]] for the dark.' },
+    { title: 'Win the Rainbow Badge', text: 'Go west past Saffron, by the underground path, to [[place:Celadon City]]. The badge lets you use [[item:HM04|Strength]]. Pick up the [[item:Tea]] in the Celadon Condominiums: it gets you into Saffron.', fights: ['Erika'] },
+    { title: 'Clear the Rocket Hideout', text: 'The entrance is behind a poster in the Celadon Game Corner. Beat Giovanni in [[place:Rocket Hideout]] for the [[item:Silph Scope]].', fights: ['Giovanni@Rocket Hideout'] },
+    { title: 'Calm Pokémon Tower', text: 'Use the [[item:Silph Scope]] in [[place:Pokémon Tower]] in Lavender Town. Rescue Mr. Fuji and get the [[item:Poké Flute]].', fights: ['Rival@Pokémon Tower'] },
+    { title: 'Free Silph Co.', text: 'Give the [[item:Tea]] to a guard and enter [[place:Saffron City]]. Find the [[item:Card Key]] on 5F of [[place:Silph Co.]], beat your rival on 7F and Giovanni on 11F.', fights: ['Rival@Silph', 'Giovanni@Silph'] },
+    { title: 'Win the Marsh Badge', text: 'The [[place:Saffron City]] Gym opens once Silph Co. is free.', fights: ['Sabrina'] },
+    { title: 'Win the Soul Badge', text: 'Wake [[mon:Snorlax]] with the [[item:Poké Flute]] on [[place:Route 12]] or [[place:Route 16]] and go to [[place:Fuchsia City]]. The badge lets you use [[item:HM03|Surf]].', fights: ['Koga'] },
+    { title: 'Get Surf and Strength', text: 'Find [[item:HM03|Surf]] and the [[item:Gold Teeth]] in the [[place:Safari Zone]]. Return the teeth to the Warden for [[item:HM04|Strength]].' },
+    { title: 'Win the Volcano Badge', text: 'Surf to [[place:Cinnabar Island]]. The [[item:Secret Key]] for the Gym is in the basement of the [[place:Pokémon Mansion]].', fights: ['Blaine'] },
+    { title: 'Help Bill on One Island', text: 'Bill takes you to [[place:One Island]]. Deliver the [[item:Meteorite]] on [[place:Two Island]], clear the bikers on [[place:Three Island]], and find Lostelle in [[place:Berry Forest]].' },
+    { title: 'Win the Earth Badge', text: 'The [[place:Viridian City]] Gym is finally open.', fights: ['Giovanni@Viridian'] },
+    { title: 'Beat your rival on Route 22', text: 'Your rival is back on [[place:Route 22]], on the way to [[place:Route 23]] and [[place:Victory Road]].', fights: ['Rival@level 5'] },
+    { title: 'Beat the Elite Four and the Champion', text: 'You fight all five in a row at [[place:Indigo Plateau]] without a visit to a Pokémon Center.', fights: ['Lorelei', 'Bruno', 'Agatha', 'Lance', 'Champion'] },
+    { title: 'After the credits: the Sevii Islands', text: 'With 60 Pokémon caught, finish the Ruby and Sapphire quest from [[place:One Island]]. Get the [[item:Ruby]] in [[place:Mt. Ember]] and the [[item:Sapphire]] in the Rocket Warehouse on [[place:Five Island]]. The Elite Four then bring stronger teams.' },
+  ],
+};
