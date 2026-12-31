@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import type { ItemSource, ItemSourceKind } from '../core';
+import type { ItemSource, ItemSourceKind, Trainer } from '../core';
 import { matcher, monLabel, useDex, type Dex } from './dex';
 import { typeOptions } from './pokedex';
 import { linkProps } from './routes';
@@ -125,8 +125,9 @@ export function Places({ id }: { id: number | null }) {
 export function Trainers({ id }: { id: number | null }) {
   const d = useDex(), { ok, level, pick } = useDifficulty(), [q, setQ] = useState('');
   const text = useMemo(() => new Map(d.trainers.map((t) => [t.id, `${t.className} ${t.name} ${t.maps.map((m) => d.maps[m].name).join(' ')} ${t.party.map((p) => monLabel(d.species[p.species])).join(' ')}`])), [d]);
-  const list = useMemo(() => { const hit = matcher(q); return d.trainers.filter((t) => ok(t) && hit(text.get(t.id)!)); }, [d, q, text, level]);
-  const t = d.trainerById.get(id ?? -1) ?? list[0];
-  return <Split open={id !== null} tab="trainers" k={t?.id} list={<ListPane data={list} id={(x) => x.id} count={`${list.length} trainers`} empty="No trainers match." head={<><Search id="trainer-search" value={q} set={setQ} hint="Search a trainer, place or Pokémon" /></>} filters={pick} on={[level]} row={(x) => <TrainerRow t={x} on={x === t} />} />}>
+  // A heading for each place, then the trainers met there.
+  const rows = useMemo(() => { const hit = matcher(q); return d.meetings.flatMap((m, i): (Trainer | { key: string; place: string })[] => { const l = m.trainers.filter((t) => ok(t) && hit(text.get(t.id)!)); return l.length ? [{ key: `p${i}`, place: m.place }, ...l] : []; }); }, [d, q, text, level]);
+  const list = rows.filter((x): x is Trainer => 'id' in x), t = d.trainerById.get(id ?? -1) ?? list[0];
+  return <Split open={id !== null} tab="trainers" k={t?.id} list={<ListPane data={rows} id={(x) => ('id' in x ? x.id : x.key)} count={`${list.length} trainers in story order`} empty="No trainers match." head={<><Search id="trainer-search" value={q} set={setQ} hint="Search a trainer, place or Pokémon" /></>} filters={pick} on={[level]} row={(x) => 'id' in x ? <TrainerRow t={x} on={x === t} /> : <T h={3} s={17} w={600} style={{ paddingTop: 18, paddingBottom: 6, paddingHorizontal: 16 }}>{x.place}</T>} />}>
     {t && <><H2>{t.className} {t.name}</H2><View style={{ marginTop: 12 }}><TrainerCard t={t} title={false} /></View></>}</Split>;
 }

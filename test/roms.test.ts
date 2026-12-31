@@ -6,7 +6,7 @@ import { expect } from 'expect';
 import { parseRom, type RomData } from '../src/core';
 import { walkthrough } from '../src/guides';
 import { buildDex } from '../src/ui/dex';
-import { storyOrder } from '../src/guides/order';
+import { storyOrder, trainerOrder } from '../src/guides/order';
 
 const cases = [
   { file: 'emerald', first: ['Route 101', 'Route 103', 'Route 102', 'Petalburg City'], badges: 'Stone Knuckle Dynamo Heat Balance Feather Mind Rain', region: 'Hoenn', types: 'Rock Fighting Electric Fire Normal Flying Psychic Water', caps: [15, 19, 24, 29, 31, 33, 42, 46], leaders: ['Roxanne', 'Brawly', 'Wattson', 'Flannery', 'Norman', 'Winona', 'Tate&Liza', 'Juan'], species: 412, encounters: 300 },
@@ -25,6 +25,12 @@ for (const c of cases) {
       load(); const order = storyOrder(d), wild = new Set(d.encounters.map((e) => e.map));
       const areas = [...new Set(d.maps.filter((m) => wild.has(m.index)).sort((a, b) => order.get(a.index)! - order.get(b.index)!).map((m) => m.area))];
       expect(order.size).toBe(d.maps.length); expect(areas.slice(0, 4)).toEqual(c.first); expect(areas.indexOf('Victory Road')).toBeGreaterThan(areas.length / 2);
+    });
+    it('lists every trainer once, in the order they are met', () => {
+      load(); const met = trainerOrder(d, storyOrder(d)).flatMap((m) => m.trainers), at = new Map(met.map((t, i) => [t.id, i]));
+      expect(met.length).toBe(d.trainers.length); expect(at.size).toBe(met.length);
+      const leaders = walkthrough(d).stops.flatMap((s) => s.fights).filter((f) => f.boss.group === 'Gym Leaders').map((f) => Math.min(...f.fight.teams.map((t) => at.get(t.trainer)!)));
+      expect(new Set(leaders).size).toBeGreaterThan(6); expect(leaders).toEqual([...leaders].sort((a, b) => a - b));
     });
     it('reads the big tables', () => { load(); expect(d.species.length).toBe(c.species); expect(d.encounters.length).toBeGreaterThan(c.encounters); expect(d.species[1].name).toBe('Bulbasaur'); expect(d.species[1].bst).toBe(318); });
     it('has no dangling references', () => {

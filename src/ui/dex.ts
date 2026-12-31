@@ -2,7 +2,7 @@
 import { createContext, useContext } from 'react';
 import { parseRom, type Bitmap, type EncounterTable, type ItemSource, type RomData, type Species, type StaticBattle, type Trainer } from '../core';
 import { walkthrough, type Guide, type Stop } from '../guides';
-import { storyOrder } from '../guides/order';
+import { storyOrder, trainerOrder, type Meeting } from '../guides/order';
 import { toPng } from './png';
 
 export interface Dex extends RomData {
@@ -16,6 +16,8 @@ export interface Dex extends RomData {
   foundAt: Map<number, Set<number>>;
   /** When the player first reaches each map, counted from the start of the game. */
   order: Map<number, number>;
+  /** Every trainer, by place, in the order the player meets them. */
+  meetings: Meeting[];
   difficulties: string[];
   modern: boolean;
   guide: Guide; stops: Stop[];
@@ -35,11 +37,12 @@ export function buildDex(bytes: Uint8Array): Dex {
   const add = (s: number, m: number) => { if (!foundAt.has(s)) foundAt.set(s, new Set()); foundAt.get(s)!.add(m); };
   for (const e of d.encounters) for (const s of e.slots) add(s.species, e.map);
   for (const s of d.statics) add(s.species, s.map);
+  const order = storyOrder(d), meetings = trainerOrder(d, order), met = meetings.flatMap((m) => m.trainers), turn = new Map(met.map((t, i) => [t.id, i]));
   const trainersByMap = new Map<number, Trainer[]>();
-  for (const t of d.trainers) for (const m of t.maps) { if (!trainersByMap.has(m)) trainersByMap.set(m, []); trainersByMap.get(m)!.push(t); }
+  for (const t of met) for (const m of t.maps) { if (!trainersByMap.has(m)) trainersByMap.set(m, []); trainersByMap.get(m)!.push(t); }
   const used = new Set(d.trainers.flatMap((t) => (t.difficulty ? t.difficulty.split(', ') : []))), art = new Map<string, string>(), known = new Map<number, Set<number>>();
   return {
-    ...d, foundAt, trainersByMap, order: storyOrder(d),
+    ...d, foundAt, trainersByMap, order, meetings, gyms: d.gyms.map((g) => ({ ...g, trainers: [...g.trainers].sort((a, b) => (turn.get(a) ?? 0) - (turn.get(b) ?? 0)) })),
     listed: d.species.filter((s) => s.id && s.bst > 0 && s.name && !/^[?\- ]+$/.test(s.name)),
     trainerById: new Map(d.trainers.map((t) => [t.id, t])),
     sourcesByItem: group(d.itemSources, (s) => s.item), sourcesByMap: group(d.itemSources, (s) => s.map),

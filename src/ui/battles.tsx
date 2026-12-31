@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import type { Boss, BossFight, BossGroup } from '../core';
+import type { Boss, BossFight, BossGroup, Trainer } from '../core';
 import { fits, matcher, monLabel, useDex } from './dex';
 import { Party, TrainerCard, TrainerNotes } from './party';
-import { BadgePic, Cap, Fold, H2, H3, ListPane, MapLink, Mid, Pick, Row, Search, Split, Swap, T, TrainerPic, TypeTag, useDifficulty } from './ui';
+import { BadgePic, Btn, Cap, H2, H3, ListPane, MapLink, Mid, Pick, Row, Search, Split, Swap, T, TrainerPic, TypeTag, useDifficulty } from './ui';
 
 /** Boss links hold the battle as well: boss 3, second battle is 301. */
 export const bossLink = (b: Boss, fight = 0) => b.id * 100 + fight;
@@ -28,6 +28,14 @@ function Teams({ b, first = 0, head }: { b: Boss; first?: number; head: (cap: nu
 /** On a boss page the badge the fight wins is shown too. A gym page has it at the top already. */
 function Face({ b, cap, h }: { b: Boss; cap: number; h: 2 | 3 }) { const badge = useDex().gyms.find((g) => b.badge && g.badge === b.badge)?.badgeName; return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}><TrainerPic pic={b.pic} size={80} /><View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 110, minWidth: 0, gap: 6 }}>{h === 2 ? <H2>{b.name}</H2> : <T h={3} s={22} w={600}>{b.name}</T>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><T>{b.className}</T>{b.type >= 0 && <TypeTag id={b.type} />}</View>{h === 2 && badge && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><BadgePic n={b.badge} size={32} /><T s={15}>{badge}</T></View>}</View><Cap level={cap} big /></View>; }
 
+/** You fight these before the leader, so they come first and open from the page's main button. */
+function GymTrainers({ list }: { list: Trainer[] }) {
+  const [open, setOpen] = useState(false), n = `${list.length} gym trainer${list.length > 1 ? 's' : ''}`;
+  if (!list.length) return <T s={15} c="soft" style={{ marginTop: 14 }}>No other trainers found in this gym.</T>;
+  return <View style={{ marginTop: 16 }}><View style={{ maxWidth: 420 }}><Btn kind="main" icon={open ? 'close' : 'sword'} label={open ? 'Hide gym trainers' : `View ${n}`} onPress={() => setOpen(!open)} /></View>
+    {open && <View style={{ marginTop: 8 }}>{list.map((x) => <TrainerCard key={x.id} t={x} />)}</View>}</View>;
+}
+
 export function Gyms({ id }: { id: number | null }) {
   const d = useDex(), { ok, pick, level } = useDifficulty(), g = d.gyms[id ?? 0];
   const leadersOf = (i: number) => { const x = d.gyms[i]; return d.bosses.filter((b) => b.group === 'Gym Leaders' && b.fights.some((f) => f.teams.some((y) => x.leaders.includes(y.trainer)))); };
@@ -37,8 +45,8 @@ export function Gyms({ id }: { id: number | null }) {
   return <Split open={id !== null} tab="gyms" k={id ?? 0} list={<ListPane data={d.gyms.map((_, i) => i)} id={(i) => i} count={`${d.gyms.length} gyms`} empty="" head={null} filters={pick} on={[level]}
     row={(i) => { const x = d.gyms[i], l = leadersOf(i); return <Row to="gyms" id={i} on={x === g}><BadgePic n={x.badge} /><Mid><T w={600}>{x.name}</T>{!!x.badgeName && <T s={14} c="soft" style={{ lineHeight: 18 }}>{x.badgeName}</T>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}><T s={15} c="soft">{l.map((b) => b.name).join(' and ')}</T>{x.type >= 0 && <TypeTag id={x.type} />}</View></Mid>{l.length > 0 && <Cap level={Math.max(...l.map(cap))} />}</Row>; }} />}>
     {g && <><H2>{g.name}</H2><View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginTop: 8 }}>{g.badge > 0 && <BadgePic n={g.badge} size={52} />}<View style={{ flex: 1, gap: 4 }}>{!!g.badgeName && <T w={600}>{g.badgeName}</T>}<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>{g.type >= 0 && <TypeTag id={g.type} />}<MapLink id={g.map} /></View></View></View>
-      <H3>{bosses.length > 1 ? 'Leaders' : 'Leader'}</H3><View style={{ gap: 32 }}>{bosses.map((b) => <Teams key={b.id} b={b} head={(c) => <Face b={b} cap={c} h={3} />} />)}</View>
-      <View style={{ marginTop: 24 }}>{trainers.length ? <Fold title="Gym trainers" note={String(trainers.length)}>{trainers.map((x) => <TrainerCard key={x.id} t={x} />)}</Fold> : <T c="soft">No other trainers found in this gym.</T>}</View></>}
+      <GymTrainers key={g.map} list={trainers} />
+      <H3>{bosses.length > 1 ? 'Leaders' : 'Leader'}</H3><View style={{ gap: 32 }}>{bosses.map((b) => <Teams key={b.id} b={b} head={(c) => <Face b={b} cap={c} h={3} />} />)}</View></>}
   </Split>;
 }
 
