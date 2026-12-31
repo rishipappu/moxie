@@ -4,7 +4,7 @@ import { Image, Modal, Pressable, ScrollView, useWindowDimensions, View } from '
 import { COVERS } from './covers';
 import { matcher } from './dex';
 import { heading, type Entry } from './library';
-import { useTheme } from './theme';
+import { R, useTheme } from './theme';
 import { Icon, IconBtn, LookButton, Search, T, useEdge, web } from './ui';
 import { Wordmark } from './wordmark';
 
@@ -14,7 +14,7 @@ function Cover({ e, size, open, more, busy }: { e: Entry; size: number; open: ()
   const [a, b] = COVERS[e.theme].colors, { title, version } = heading(e);
   return <View style={{ width: size }}>
     <Pressable role="button" aria-label={`Open ${title}`} disabled={busy} onPress={open} onLongPress={more} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ gap: 6, opacity: busy ? 0.5 : 1, transform: [{ scale: pressed ? 0.97 : hovered ? 1.02 : 1 }] })}>
-      <View style={{ width: size, height: size, overflow: 'hidden', backgroundColor: a }}>
+      <View style={{ width: size, height: size, borderRadius: R + 2, overflow: 'hidden', backgroundColor: a }}>
         <View style={{ position: 'absolute', left: -size * 0.2, right: -size * 0.2, bottom: -size * 0.3, height: size * 0.68, backgroundColor: b, transform: [{ rotate: '-8deg' }] }} />
         {!!e.picture && <Image source={{ uri: e.picture }} aria-hidden resizeMode="contain" style={[{ position: 'absolute', left: size * 0.06, top: size * 0.06, width: size * 0.88, height: size * 0.88 }, pixels]} />}
       </View>
@@ -35,14 +35,14 @@ export function Shelf({ entries, busy, error, add, open, remove, drop }: { entri
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}><View role="heading" aria-level={1} style={{ flex: 1 }}><Wordmark head /></View><LookButton /><IconBtn head label="Import a game" icon="plus" disabled={!!busy} onPress={add} /></View>
       <Search id="shelf-search" value={q} set={setQ} hint="Search" /></View></View>
     <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: pad, paddingBottom: pad + edge.bottom, maxWidth: 1200, width: '100%', alignSelf: 'center', gap: 22, flexGrow: 1 }}>
-      {(!!busy || !!error) && <View role={error ? 'alert' : 'status'} style={{ backgroundColor: t.card, padding: 14, borderWidth: 1, borderColor: error ? t.accent : t.line }}><T w={600}>{error || `${busy}…`}</T></View>}
+      {(!!busy || !!error) && <View role={error ? 'alert' : 'status'} style={{ backgroundColor: t.card, borderRadius: R, padding: 14, borderWidth: 1, borderColor: error ? t.accent : t.line }}><T w={600}>{error || `${busy}…`}</T></View>}
       {empty && !busy && <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8, paddingVertical: 30 }}><Wordmark height={64} /><T s={28} c="soft" style={{ marginTop: 14 }}>No Games</T><T s={17} c="soft" style={{ textAlign: 'center', maxWidth: 380 }}>You can import games by pressing the + button in the top right.{web ? ' You can also drop a file here.' : ''}</T></View>}
       {!empty && !!q && !list.length && <T c="soft" style={{ textAlign: 'center' }}>No games match.</T>}
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap }}>{list.map((e) => <Cover key={e.id} e={e} size={size} busy={!!busy} open={() => open(e)} more={() => setMenu(e)} />)}</View>
-      <T s={14} c="soft" style={{ textAlign: 'center', marginTop: 'auto', alignSelf: 'center', maxWidth: 520 }}>Supports English Pokémon GBA games and many hacks of them, as .gba or .zip. Games stay on this device and are never uploaded.</T>
-      <T s={13} c="soft" style={{ textAlign: 'center', alignSelf: 'center', maxWidth: 520, marginTop: -10 }}>Moxie is a free fan project, not affiliated with or endorsed by Nintendo. Pokémon names and images are © Nintendo, Creatures Inc. and GAME FREAK inc.</T>
+      <T s={13} c="soft" style={{ textAlign: 'center', marginTop: 'auto', alignSelf: 'center', maxWidth: 520 }}>Supports English Pokémon GBA games and many hacks of them, as .gba or .zip. Games stay on this device and are never uploaded.</T>
+      <T s={12} c="soft" style={{ textAlign: 'center', alignSelf: 'center', maxWidth: 520, marginTop: -14 }}>Moxie is a free fan project, not affiliated with or endorsed by Nintendo. Pokémon names and images are © Nintendo, Creatures Inc. and GAME FREAK inc.</T>
     </ScrollView>
-    {menu && <Modal visible transparent animationType="fade" onRequestClose={() => setMenu(null)}><Pressable aria-label="Close" onPress={() => setMenu(null)} style={{ flex: 1, backgroundColor: t.veil, alignItems: 'center', justifyContent: 'center', padding: 24 }}><View style={{ width: '100%', maxWidth: 320, backgroundColor: t.card, overflow: 'hidden' }}>
+    {menu && <Modal visible transparent animationType="fade" onRequestClose={() => setMenu(null)}><Pressable aria-label="Close" onPress={() => setMenu(null)} style={{ flex: 1, backgroundColor: t.veil, alignItems: 'center', justifyContent: 'center', padding: 24 }}><View style={{ width: '100%', maxWidth: 320, backgroundColor: t.card, borderRadius: R * 2, overflow: 'hidden' }}>
       <View style={{ padding: 14, alignItems: 'center' }}><T w={600} style={{ textAlign: 'center' }}>{heading(menu).title}</T>{!!heading(menu).version && <T s={14} c="soft">{heading(menu).version}</T>}<T s={14} c="soft">{menu.pokemon} Pokémon, {menu.bosses} bosses</T></View>
       {action('Open', 'open', () => open(menu))}{action('Remove from this device', 'trash', () => remove(menu))}{action('Cancel', 'close', () => {})}</View></Pressable></Modal>}
   </View>;

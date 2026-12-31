@@ -1,11 +1,11 @@
 /** The Pokédex. Its entry page follows the order and look of Pokémon Database. */
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { calcStats, NATURES, STAT_NAMES, type Species, type Stats } from '../core';
+import { calcStats, STAT_NAMES, type Species, type Stats } from '../core';
 import { matcher, monLabel, useDex } from './dex';
 import { linkProps } from './routes';
-import { useTheme } from './theme';
-import { A, Check, H3, Icon, ItemLink, ListPane, Mid, MonIcon, MonPic, MoveTable, Num, PaneContext, Pick, Row, Search, Split, StatBars, T, typeColor, TypeTag, Types, usePane, Val, type Option } from './ui';
+import { R, useTheme } from './theme';
+import { A, Check, Fold, H3, Icon, ItemLink, ListPane, Mid, MonIcon, MonPic, MoveTable, natureOptions, NatureMark, Num, Pick, Row, Search, Split, StatBars, StatName, T, typeColor, TypeTag, Types, usePane, Val, type Option } from './ui';
 
 const SORTS: Option[] = [['dex', 'Dex number'], ['name', 'Name'], ['bst', 'Base stat total'], ...STAT_NAMES.map((s, i): Option => [String(i), s])];
 const no = (n: number) => `#${String(n).padStart(3, '0')}`;
@@ -26,8 +26,8 @@ export function Pokedex({ id }: { id: number | null }) {
   }, [d, q, type, sort, wild, text]);
   const s = d.species[id ?? -1]?.bst ? d.species[id!] : list[0] ?? d.listed[0];
   return <Split open={id !== null} tab="dex" k={s.id} list={<ListPane data={list} id={(x) => x.id} count={`${list.length} Pokémon`} empty="No Pokémon match. Try a shorter search or another type."
-    head={<><Search id="dex-search" value={q} set={setQ} hint="Search name, number, type or ability" />
-      <View style={{ flexDirection: 'row', gap: 10 }}><Pick id="dex-type" label="Type" value={type} set={setType} options={typeOptions(d.types)} /><Pick id="dex-sort" label="Sort by" value={sort} set={setSort} options={SORTS} /></View>
+    head={<><Search id="dex-search" value={q} set={setQ} hint="Search name, number, type or ability" /></>} on={[type && d.types[+type], sort !== 'dex' && `by ${SORTS.find(([k]) => k === sort)![1].toLowerCase()}`, wild && 'on a map']}
+    filters={<><View style={{ flexDirection: 'row', gap: 10 }}><Pick id="dex-type" label="Type" value={type} set={setType} options={typeOptions(d.types)} /><Pick id="dex-sort" label="Sort by" value={sort} set={setSort} options={SORTS} /></View>
       <Check label="Only Pokémon found on a map" value={wild} set={setWild} /></>}
     row={(x) => <Row to="dex" id={x.id} on={x.id === s.id}><MonIcon id={x.id} /><Mid><T w={600}>{monLabel(x)}</T><View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 5 }}><T s={14} c="soft">{no(x.dex)}</T>{x.types.map((t) => <TypeTag key={t} id={t} bare />)}</View></Mid><Val n={sort in x.stats ? x.stats[+sort] : x.bst} label={sort in x.stats ? STAT_NAMES[+sort] : 'BST'} /></Row>} />}>
     <Detail key={s.id} s={s} /></Split>;
@@ -55,34 +55,35 @@ function Detail({ s }: { s: Species }) {
   const held = !s.heldCommon && !s.heldRare ? [] : s.heldCommon === s.heldRare ? [[s.heldCommon, 'always']] : [[s.heldCommon, '50%'], [s.heldRare, '5%']].filter(([i]) => i);
   const feet = (m: number) => { const inches = Math.round(m * 39.37); return `${Math.floor(inches / 12)}′${String(inches % 12).padStart(2, '0')}″`; };
   const small = (x: string) => <T s={14} c="soft">{x}</T>;
-  const col = (children: React.ReactNode, key?: string) => <View key={key} style={{ width: half }}><PaneContext.Provider value={half}>{children}</PaneContext.Provider></View>;
   const side = (x?: Species, right?: boolean) => x ? <Pressable {...linkProps('dex', x.id)} style={{ flexDirection: 'row', alignItems: 'center', minHeight: 40, flexShrink: 1 }}>{!right && <Icon name="left" color={t.accent} />}<T w={600} c="accent" lines={1} style={{ flexShrink: 1 }}>{no(x.dex)} {x.name}</T>{right && <Icon name="right" color={t.accent} />}</Pressable> : <View />;
   return <>
     <T h={2} s={two ? 32 : 26} w={600} style={{ textAlign: 'center' }}>{label}</T>
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginVertical: 6 }}>{side(before)}{side(after, true)}</View>
-    {!!s.description && <T style={{ marginTop: 14 }}>{s.description}</T>}
-    {forms.length > 1 && <View role="tablist" aria-label="Forms" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 16, borderBottomWidth: 1, borderColor: t.line }}>{forms.map((f) => { const on = f.id === s.id; return <Pressable key={f.id} {...linkProps('dex', f.id)} role="tab" aria-selected={on} style={{ minHeight: 38, justifyContent: 'center', paddingHorizontal: 16, borderWidth: 1, borderBottomWidth: 0, borderColor: t.line, backgroundColor: on ? t.picked : t.card }}><T s={15} w={on ? 600 : 400} c={on ? 'ink' : 'soft'}>{monLabel(f)}</T></Pressable>; })}</View>}
+    {forms.length > 1 && <View role="tablist" aria-label="Forms" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 16, borderBottomWidth: 1, borderColor: t.line }}>{forms.map((f) => { const on = f.id === s.id; return <Pressable key={f.id} {...linkProps('dex', f.id)} role="tab" aria-selected={on} style={{ minHeight: 38, justifyContent: 'center', paddingHorizontal: 14, borderTopLeftRadius: R, borderTopRightRadius: R, borderWidth: 1, borderBottomWidth: 0, borderColor: t.line, backgroundColor: on ? t.picked : t.card }}><T s={15} w={on ? 600 : 400} c={on ? 'ink' : 'soft'}>{monLabel(f)}</T></Pressable>; })}</View>}
 
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 32 }}>
-      <View style={{ width: half, alignItems: 'center', justifyContent: 'center', paddingTop: two ? 24 : 12 }}><MonPic id={s.id} size={two ? Math.min(288, half - 20) : 200} /></View>
-      <View style={{ width: half }}>{two && <H3>Pokédex data</H3>}<Vitals rows={[['National №', <T key="n" w={600}>{no(s.dex).slice(1)}</T>], ['Type', <Types key="t" ids={s.types} />], ...(s.category ? [['Species', `${s.category} Pokémon`], ['Height', `${s.height} m (${feet(s.height)})`], ['Weight', `${s.weight} kg (${(s.weight * 2.20462).toFixed(1)} lbs)`]] as [string, string][] : []),
-        ['Abilities', <View key="a" style={{ gap: 4 }}>{s.abilities.map((a, i) => <View key={a}><T>{s.abilities.length > 1 ? `${i + 1}. ` : ''}<T w={600}>{d.abilities[a]?.name}</T></T>{small(d.abilities[a]?.description ?? '')}</View>)}{!!s.hiddenAbility && !s.abilities.includes(s.hiddenAbility) && <View><T><T w={600}>{d.abilities[s.hiddenAbility]?.name}</T><T s={14} c="soft"> (hidden ability)</T></T>{small(d.abilities[s.hiddenAbility]?.description ?? '')}</View>}</View>],
-        ...(held.length ? [['Wild held items', <View key="h" style={{ gap: 4 }}>{held.map(([i, n]) => <View key={n} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><ItemLink id={i as number} />{small(`(${n})`)}</View>)}</View>] as [string, React.ReactNode]] : [])]} /></View>
+      <View style={{ width: half, alignItems: 'center', justifyContent: 'center', gap: 10, paddingTop: two ? 16 : 4 }}><MonPic id={s.id} size={two ? Math.min(256, half - 20) : 160} /><Types ids={s.types} big /></View>
+      <View style={{ width: half, paddingTop: two ? 16 : 18, gap: 18, justifyContent: 'center' }}>
+        <StatBars stats={s.stats} bst={s.bst} />
+        <View style={{ gap: 8 }}>{[...s.abilities, ...(s.hiddenAbility && !s.abilities.includes(s.hiddenAbility) ? [s.hiddenAbility] : [])].map((a) => <View key={a}><T w={600}>{d.abilities[a]?.name}{a === s.hiddenAbility && !s.abilities.includes(a) && <T s={14} c="soft"> hidden ability</T>}</T>{small(d.abilities[a]?.description ?? '')}</View>)}</View>
+      </View>
     </View>
 
-    <View><H3>Base stats</H3><StatBars stats={s.stats} bst={s.bst} /><T s={14} c="soft" style={{ marginTop: 10 }}>The ranges on the right are for level 100. The highest uses a helpful nature, 252 EVs and 31 IVs. The lowest uses a harmful nature, 0 EVs and 0 IVs.</T><StatCalc s={s} /></View>
-        <View><H3>Evolution chart</H3>{d.species[root].evolutions.some((e) => !EVO.test(e.text)) ? <Family id={root} seen={[root]} down={w < 640} /> : <T>{label} does not evolve.</T>}</View>
+    <View><H3>Evolution</H3>{d.species[root].evolutions.some((e) => !EVO.test(e.text)) ? <Family id={root} seen={[root]} down={w < 640} /> : <T c="soft">{label} does not evolve.</T>}</View>
 
-    <View><H3>Moves learned by {label}</H3>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 32 }}>
-        {col(<><H4>Moves learnt by level up</H4>{s.learnset.length ? <MoveTable lead="Lv." rows={s.learnset.map((l) => ({ move: l.move, lead: l.level === 0 ? 'Evo' : String(l.level) }))} /> : <T>None.</T>}
-          {eggs.length > 0 && <><H4>Egg moves</H4><MoveTable rows={eggs.map((move) => ({ move }))} /></>}</>)}
-        {col(<><H4>Moves learnt by TM and HM</H4>{s.tms.length ? <MoveTable lead="TM" rows={s.tms.map((x) => ({ move: d.tmhm[x].move, lead: d.tmhm[x].item ? <A to="items" id={d.tmhm[x].item} s={15}>{d.tmhm[x].label}</A> : d.tmhm[x].label }))} /> : <T>{label} cannot learn any.</T>}
-          {s.tutors.length > 0 && <><H4>Moves learnt from tutors</H4><MoveTable rows={s.tutors.map((move) => ({ move }))} /></>}</>)}
-      </View></View>
+    <View><H3>Moves by level</H3>{s.learnset.length ? <MoveTable lead="Lv." rows={s.learnset.map((l) => ({ move: l.move, lead: l.level === 0 ? 'Evo' : String(l.level) }))} /> : <T c="soft">None.</T>}</View>
+    <View style={{ marginTop: 28, borderBottomWidth: 1, borderColor: t.line }}>
+      {s.tms.length > 0 && <Fold title="Moves by TM and HM" note={String(s.tms.length)}><MoveTable lead="TM" rows={s.tms.map((x) => ({ move: d.tmhm[x].move, lead: d.tmhm[x].item ? <A to="items" id={d.tmhm[x].item} s={15}>{d.tmhm[x].label}</A> : d.tmhm[x].label }))} /></Fold>}
+      {s.tutors.length > 0 && <Fold title="Moves from tutors" note={String(s.tutors.length)}><MoveTable rows={s.tutors.map((move) => ({ move }))} /></Fold>}
+      {eggs.length > 0 && <Fold title="Egg moves" note={String(eggs.length)}><MoveTable rows={eggs.map((move) => ({ move }))} /></Fold>}
+      <Fold title="IV and EV calculator"><StatCalc s={s} /></Fold>
+      <Fold title="Lowest and highest stats at level 100"><StatBars stats={s.stats} bst={s.bst} ranges /></Fold>
+      <Fold title="Pokédex entry" note={[s.category && `${s.category} Pokémon`, held.length > 0 && 'can hold items'].filter(Boolean).join(', ')}><View style={{ gap: 10 }}>{!!s.description && <T>{s.description}</T>}
+        <Vitals rows={[['National №', no(s.dex).slice(1)], ...(s.category ? [['Species', `${s.category} Pokémon`], ['Height', `${s.height} m (${feet(s.height)})`], ['Weight', `${s.weight} kg (${(s.weight * 2.20462).toFixed(1)} lbs)`]] as [string, string][] : []),
+          ...(held.length ? [['Wild held items', <View key="h" style={{ gap: 4 }}>{held.map(([i, n]) => <View key={n} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}><ItemLink id={i as number} />{small(`(${n})`)}</View>)}</View>] as [string, React.ReactNode]] : [])]} /></View></Fold>
+    </View>
   </>;
 }
-const H4 = ({ children }: { children: React.ReactNode }) => <T h={4} s={18} w={600} style={{ marginTop: 14, marginBottom: 8 }}>{children}</T>;
 /** Pokémon Database's fact table: quiet labels on the right edge of their column. */
 function Vitals({ rows }: { rows: [string, React.ReactNode][] }) {
   const t = useTheme();
@@ -90,11 +91,12 @@ function Vitals({ rows }: { rows: [string, React.ReactNode][] }) {
 }
 
 function StatCalc({ s }: { s: Species }) {
-  const t = useTheme(), [level, setLevel] = useState(50), [nature, setNature] = useState(0), [ivs, setIvs] = useState<Stats>([31, 31, 31, 31, 31, 31]), [evs, setEvs] = useState<Stats>([0, 0, 0, 0, 0, 0]);
+  const [level, setLevel] = useState(50), [nature, setNature] = useState(0), [ivs, setIvs] = useState<Stats>([31, 31, 31, 31, 31, 31]), [evs, setEvs] = useState<Stats>([0, 0, 0, 0, 0, 0]);
   const out = calcStats(s.stats, ivs, evs, Math.max(1, level), nature), total = evs.reduce((a, b) => a + b, 0), put = (a: Stats, i: number, v: number) => a.map((x, k) => (k === i ? v : x)) as Stats;
-  return <><H4>IV and EV calculator</H4><View style={{ maxWidth: 460, gap: 6 }}>
-    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-end' }}><View style={{ gap: 3 }}><T s={14} c="soft">Level</T><Num id="calc-level" label="Level" value={level} set={setLevel} max={100} width={76} /></View><Pick id="calc-nature" label="Nature" value={String(nature)} set={(v) => setNature(+v)} options={NATURES.map((n, i) => [String(i), n])} /></View>
-    <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>{['Stat', 'IV', 'EV', 'Result'].map((x, i) => <T key={x} s={14} c="soft" style={i ? { width: 64, textAlign: i === 3 ? 'right' : 'center' } : { flex: 1 }}>{x}</T>)}</View>
-    {STAT_NAMES.map((n, i) => <View key={n} style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}><T style={{ flex: 1 }}>{n}</T><Num id={`calc-iv-${i}`} label={`${n} IV`} value={ivs[i]} max={31} set={(v) => setIvs(put(ivs, i, v))} /><Num id={`calc-ev-${i}`} label={`${n} EV`} value={evs[i]} max={255} set={(v) => setEvs(put(evs, i, v))} /><T w={600} s={18} style={{ width: 64, textAlign: 'right' }}>{out[i]}</T></View>)}
-    <T w={total > 510 ? 600 : 400} style={{ color: total > 510 ? t.accent : t.soft }}>{total} of 510 EVs used{total > 510 && '. The game does not allow more than 510'}.</T></View></>;
+  const col = (w: number, right?: boolean) => ({ width: w, textAlign: right ? 'right' as const : 'center' as const });
+  return <><View style={{ maxWidth: 380, gap: 5 }}>
+    <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginBottom: 6 }}><T s={14} c="soft">Level</T><Num id="calc-level" label="Level" value={level} set={setLevel} max={100} /><Pick id="calc-nature" label="Nature" hideLabel value={String(nature)} set={(v) => setNature(+v)} options={natureOptions} after={(v) => <NatureMark n={+v} />} /></View>
+    <View style={{ flexDirection: 'row', gap: 10 }}>{['', 'IV', 'EV', 'Stat'].map((x, i) => <T key={x} s={13} c="soft" style={i ? col(i === 3 ? 44 : 46, i === 3) : { flex: 1 }}>{x}</T>)}</View>
+    {STAT_NAMES.map((n, i) => <View key={n} style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}><StatName i={i} nature={nature} name={n} style={{ flex: 1 }} /><Num id={`calc-iv-${i}`} label={`${n} IV`} value={ivs[i]} max={31} set={(v) => setIvs(put(ivs, i, v))} /><Num id={`calc-ev-${i}`} label={`${n} EV`} value={evs[i]} max={255} set={(v) => setEvs(put(evs, i, v))} /><T w={600} style={col(44, true)}>{out[i]}</T></View>)}
+    <T s={14} w={total > 510 ? 600 : 400} c={total > 510 ? 'down' : 'soft'}>{total} of 510 EVs used{total > 510 && '. The game does not allow more than 510'}.</T></View></>;
 }

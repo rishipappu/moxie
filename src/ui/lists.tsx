@@ -6,11 +6,12 @@ import { typeOptions } from './pokedex';
 import { linkProps } from './routes';
 import { useTheme } from './theme';
 import { TrainerCard } from './party';
-import { A, Check, Facts, H2, H3, ItemLink, ItemPic, Line, ListPane, MapLink, Mid, MonIcon, MonLink, MoveLink, Pick, Row, Search, Split, T, TrainerRow, TypeTag, useDifficulty, Val, Swap } from './ui';
+import { A, Check, Facts, H2, H3, ItemLink, ItemPic, Line, ListPane, MapLink, Mid, MonIcon, MonLink, MoveLink, Pick, Row, Search, Split, T, TrainerRow, TypeTag, useDifficulty, Val, Swap, Fold, type Option } from './ui';
 import { MapPicture, Spot } from './map';
 import { Pressable } from 'react-native';
 
 export const KINDS: Record<ItemSourceKind, string> = { ground: 'On the ground', hidden: 'Hidden', gift: 'Given or picked up in an event', shop: 'For sale', wild: 'Held by wild Pokémon', berry: 'Berry tree', trade: 'In-game trade', pickup: 'Pickup ability' };
+const WHICH: Option[] = [['held', 'Held items'], ['tm', 'TMs and HMs'], ['key', 'Key items'], ['all', 'All items']];
 const spotName = (d: Dex, s: ItemSource) => (s.map >= 0 ? d.maps[s.map].name : s.species ? `Wild ${monLabel(d.species[s.species])}` : s.note ?? '');
 
 export function Items({ id }: { id: number | null }) {
@@ -23,9 +24,10 @@ export function Items({ id }: { id: number | null }) {
   }, [d, q, which, kind, text]);
   const it = d.items[id ?? -1] ?? list[0], src = it ? d.sourcesByItem.get(it.id) ?? [] : [];
   return <Split open={id !== null} tab="items" k={it?.id} list={<ListPane data={list} id={(i) => i.id} count={`${list.length} items`} empty="No items match. Try All items, or a shorter search."
-    head={<><Search id="item-search" value={q} set={setQ} hint="Search an item or a place" /><View style={{ flexDirection: 'row', gap: 10 }}>
-      <Pick id="item-which" label="Show" value={which} set={setWhich} options={[['held', 'Held items'], ['tm', 'TMs and HMs'], ['key', 'Key items'], ['all', 'All items']]} />
-      <Pick id="item-kind" label="Found" value={kind} set={setKind} options={[['', 'Anywhere'], ['any', 'Known location'], ...Object.entries(KINDS)]} /></View></>}
+    head={<><Search id="item-search" value={q} set={setQ} hint="Search an item or a place" /></>} on={[which !== 'held' && WHICH.find(([k]) => k === which)![1], kind && (kind === 'any' ? 'known location' : KINDS[kind as ItemSourceKind].toLowerCase())]}
+    filters={<View style={{ flexDirection: 'row', gap: 10 }}>
+      <Pick id="item-which" label="Show" value={which} set={setWhich} options={WHICH} />
+      <Pick id="item-kind" label="Found" value={kind} set={setKind} options={[['', 'Anywhere'], ['any', 'Known location'], ...Object.entries(KINDS)]} /></View>}
     row={(i) => { const names = [...new Set((d.sourcesByItem.get(i.id) ?? []).map((x) => spotName(d, x)))]; return <Row to="items" id={i.id} on={i.id === it?.id}><ItemPic id={i.id} /><Mid><T w={600}>{i.name}{i.teaches > 0 && ` ${d.moves[i.teaches].name}`}</T><T s={14} c="soft">{names.length ? names.slice(0, 2).join(', ') + (names.length > 2 ? ` and ${names.length - 2} more` : '') : 'No location found'}</T></Mid></Row>; }} />}>
     {it && <>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 16 }}><ItemPic id={it.id} size={80} /><View style={{ flex: 1, minWidth: 0, gap: 4 }}><H2>{it.name}</H2><T>{it.description}</T></View></View>
@@ -58,15 +60,16 @@ export function Moves({ id }: { id: number | null }) {
   const list = useMemo(() => { const hit = matcher(q); return all.filter((m) => hit(`${m.name} ${m.description}`) && (!type || m.type === +type) && (!cat || m.category === cat)).sort((a, b) => (sort === 'power' ? b.power - a.power : sort === 'accuracy' ? (b.accuracy || 101) - (a.accuracy || 101) : sort === 'pp' ? b.pp - a.pp : 0) || a.name.localeCompare(b.name)); }, [all, q, type, cat, sort]);
   const m = d.moves[id ?? -1] ?? list[0];
   const learners = useMemo(() => { if (!m) return []; const tm = d.tmhm.findIndex((t) => t.move === m.id); return d.listed.map((s) => ({ s, how: [...s.learnset.filter((l) => l.move === m.id).map((l) => (l.level ? `Level ${l.level}` : 'On evolving')), ...(tm >= 0 && s.tms.includes(tm) ? [d.tmhm[tm].label] : []), ...(s.tutors.includes(m.id) ? ['Tutor'] : []), ...(s.eggMoves.includes(m.id) ? ['Egg'] : [])] })).filter((x) => x.how.length); }, [d, m]);
-  const machine = m && d.tmhm.find((t) => t.move === m.id), [more, setMore] = useState(0), shown = more === m?.id ? learners : learners.slice(0, 60);
+  const machine = m && d.tmhm.find((t) => t.move === m.id), [more, setMore] = useState(0), shown = more === m?.id ? learners : learners.slice(0, 12);
   return <Split open={id !== null} tab="moves" k={m?.id} list={<ListPane data={list} id={(x) => x.id} count={`${list.length} moves`} empty="No moves match. Try a shorter search."
-    head={<><Search id="move-search" value={q} set={setQ} hint="Search a move or its effect" /><View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    head={<><Search id="move-search" value={q} set={setQ} hint="Search a move or its effect" /></>} on={[type && d.types[+type], cat, sort !== 'name' && `by ${sort}`]}
+    filters={<View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
       <Pick id="move-type" label="Type" value={type} set={setType} options={typeOptions(d.types)} />
       <Pick id="move-cat" label="Kind" value={cat} set={setCat} options={[['', 'All kinds'], ['Physical', 'Physical'], ['Special', 'Special'], ['Status', 'Status']]} />
-      <Pick id="move-sort" label="Sort by" value={sort} set={setSort} options={[['name', 'Name'], ['power', 'Power'], ['accuracy', 'Accuracy'], ['pp', 'PP']]} /></View></>}
+      <Pick id="move-sort" label="Sort by" value={sort} set={setSort} options={[['name', 'Name'], ['power', 'Power'], ['accuracy', 'Accuracy'], ['pp', 'PP']]} /></View>}
     row={(x) => <Row to="moves" id={x.id} on={x.id === m?.id}><Mid><T w={600}>{x.name}</T><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><TypeTag id={x.type} /><T s={14} c="soft">{x.category}</T></View></Mid><Val n={x.power > 1 ? x.power : '–'} label="Power" /><Val n={x.accuracy && x.accuracy <= 100 ? x.accuracy : '–'} label="Acc." /></Row>} />}>
     {m && <>
-      <H2>{m.name}</H2><View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginVertical: 10 }}><TypeTag id={m.type} big /><T>{m.category}</T></View><T>{m.description}</T>
+      <H2>{m.name}</H2><View style={{ flexDirection: 'row', gap: 10, alignItems: 'center', marginVertical: 8 }}><TypeTag id={m.type} big /><T c="soft">{m.category}</T></View><T>{m.description}</T>
       <View style={{ marginTop: 12 }}><Facts rows={[['Power', m.power > 1 ? m.power : m.category === 'Status' ? 'None' : 'Varies'], ['Accuracy', m.accuracy && m.accuracy <= 100 ? `${m.accuracy}%` : 'Never misses'], ['PP', m.pp], ['Priority', m.priority], ...(m.chance ? [['Effect chance', `${m.chance}%`] as [string, string]] : []), ...(machine ? [['Machine', machine.item ? <A key="a" to="items" id={machine.item}>{machine.label}</A> : machine.label] as [string, React.ReactNode]] : [])]} /></View>
       <H3>Pokémon that learn it</H3>{!learners.length && <T>None in this ROM.</T>}
       {shown.map(({ s, how }) => <Line key={s.id}><MonLink id={s.id} /><T c="soft">{how.join(', ')}</T></Line>)}
@@ -99,21 +102,23 @@ export function Places({ id }: { id: number | null }) {
   const tables = m ? d.tablesByMap.get(m.index) ?? [] : [], statics = m ? d.staticsByMap.get(m.index) ?? [] : [], items = m ? d.sourcesByMap.get(m.index) ?? [] : [], trainers = (m ? d.trainersByMap.get(m.index) ?? [] : []).filter(ok);
   return <Split open={id !== null} tab="places" k={m?.index} list={<ListPane data={list} id={(x) => x.index} count={`${list.length} ${list.length === 1 ? 'place' : 'places'}`} empty={by === 'mon' ? 'No place has a Pokémon with that name.' : by === 'place' ? 'No location has that name.' : 'No Pokémon or location matches.'}
     head={<><Search id="place-search" value={q} set={setQ} hint={by === 'mon' ? 'Search a Pokémon' : by === 'place' ? 'Search a location' : 'Search a Pokémon or location'} />
-      <Swap label="Search by" value={by} set={setBy} options={[{ key: 'all', title: 'Both' }, { key: 'mon', title: 'Pokémon' }, { key: 'place', title: 'Location' }]} />
-      <Check label="Include places with only items or trainers" value={every} set={setEvery} /></>}
+      {asked && <Swap label="Search by" value={by} set={setBy} options={[{ key: 'all', title: 'Both' }, { key: 'mon', title: 'Pokémon' }, { key: 'place', title: 'Location' }]} />}</>} on={[every && 'all kinds']}
+    filters={<Check label="Include places with only items or trainers" value={every} set={setEvery} />}
     row={(x) => { const mons = monsAt.get(x.index)!, found = asked && by !== 'place' ? mons.filter((s) => hit(monLabel(d.species[s]))) : []; return <Row to="places" id={x.index} on={x.index === m?.index}><Mid><T w={600}>{x.name}</T>
       {found.length ? found.slice(0, 3).map((s) => <Found key={s} species={s} map={x.index} />) : <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>{mons.slice(0, 7).map((s) => <MonIcon key={s} id={s} size={32} />)}{mons.length > 7 && <T s={14} c="soft">+{mons.length - 7}</T>}{!mons.length && <T s={14} c="soft">No wild Pokémon</T>}</View>}
       {found.length > 3 && <T s={14} c="soft">and {found.length - 3} more</T>}</Mid></Row>; }} />}>
     {m && <>
       <H2>{m.name}</H2>
-      <View style={{ marginTop: 14 }}><MapPicture id={m.index} /></View>
-      {d.regionOf.has(m.index) && <Pressable {...linkProps('map', m.index)} style={{ paddingVertical: 10, alignSelf: 'flex-start' }}><T w={600} c="accent">Show on the region map</T></Pressable>}
-      {tables.map((e, i) => { const rows = new Map<number, { species: number; min: number; max: number; chance: number }>(); for (const s of e.slots) { const r = rows.get(s.species); if (r) { r.min = Math.min(r.min, s.min); r.max = Math.max(r.max, s.max); r.chance += s.chance; } else rows.set(s.species, { ...s }); }
-        return <View key={i}><H3>{e.method}{e.time ? `, ${e.time.toLowerCase()}` : ''}{e.variant > 0 ? `, set ${e.variant}` : ''}</H3><T s={14} c="soft">Encounter rate {e.rate}</T>{[...rows.values()].sort((a, b) => b.chance - a.chance).map((s) => <View key={s.species} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: t.line, minHeight: 44 }}><View style={{ flex: 1, minWidth: 0 }}><MonLink id={s.species} /></View><T style={{ width: 84, textAlign: 'right' }}>Lv. {s.min === s.max ? s.min : `${s.min}–${s.max}`}</T><T w={600} style={{ width: 76, textAlign: 'right' }}>{s.chance ? `${s.chance}%` : 'Unknown'}</T></View>)}</View>; })}
+            {tables.map((e, i) => { const rows = new Map<number, { species: number; min: number; max: number; chance: number }>(); for (const s of e.slots) { const r = rows.get(s.species); if (r) { r.min = Math.min(r.min, s.min); r.max = Math.max(r.max, s.max); r.chance += s.chance; } else rows.set(s.species, { ...s }); }
+        return <View key={i}><H3>{e.method}{e.time ? `, ${e.time.toLowerCase()}` : ''}{e.variant > 0 ? `, set ${e.variant}` : ''}</H3>{[...rows.values()].sort((a, b) => b.chance - a.chance).map((s) => <View key={s.species} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderColor: t.line, minHeight: 44 }}><View style={{ flex: 1, minWidth: 0 }}><MonLink id={s.species} /></View><T s={15} c="soft" style={{ width: 84, textAlign: 'right' }}>Lv. {s.min === s.max ? s.min : `${s.min}–${s.max}`}</T><T w={600} style={{ width: 76, textAlign: 'right' }}>{s.chance ? `${s.chance}%` : 'Unknown'}</T></View>)}</View>; })}
       {!tables.length && <T style={{ marginTop: 16 }}>No wild Pokémon here.</T>}
       {statics.length > 0 && <><H3>Special Pokémon</H3>{statics.map((x, i) => <Line key={i}><MonLink id={x.species} /><T>{{ battle: 'battle', gift: 'gift', egg: 'egg', trade: 'trade' }[x.kind]}{x.level > 0 && x.kind !== 'egg' && `, level ${x.level}`}</T>{!!x.wants && <><T>for</T><MonLink id={x.wants} /></>}</Line>)}</>}
-      {items.length > 0 && <><H3>Items</H3>{items.map((x, i) => <Line key={i}><ItemLink id={x.item} /><T c="soft">{KINDS[x.kind].toLowerCase()}{x.x !== undefined && x.kind !== 'gift' && `, tile ${x.x}, ${x.y}`}</T></Line>)}</>}
-      {trainers.length > 0 && <><H3>Trainers</H3>{pick && <View style={{ maxWidth: 260, marginBottom: 8 }}>{pick}</View>}{trainers.map((x) => <TrainerRow key={x.id} t={x} />)}</>}
+      <View style={{ marginTop: 24 }}><MapPicture id={m.index} /></View>
+      {d.regionOf.has(m.index) && <Pressable {...linkProps('map', m.index)} style={{ paddingVertical: 10, alignSelf: 'flex-start' }}><T w={600} c="accent">Show on the region map</T></Pressable>}
+      <View style={{ marginTop: 10 }}>
+        {items.length > 0 && <Fold title="Items" note={String(items.length)}>{items.map((x, i) => <Line key={i}><ItemLink id={x.item} /><T s={14} c="soft">{KINDS[x.kind].toLowerCase()}</T></Line>)}</Fold>}
+        {trainers.length > 0 && <Fold title="Trainers" note={String(trainers.length)}>{pick && <View style={{ maxWidth: 260, marginBottom: 8 }}>{pick}</View>}{trainers.map((x) => <TrainerRow key={x.id} t={x} />)}</Fold>}
+      </View>
     </>}</Split>;
 }
 
@@ -122,6 +127,6 @@ export function Trainers({ id }: { id: number | null }) {
   const text = useMemo(() => new Map(d.trainers.map((t) => [t.id, `${t.className} ${t.name} ${t.maps.map((m) => d.maps[m].name).join(' ')} ${t.party.map((p) => monLabel(d.species[p.species])).join(' ')}`])), [d]);
   const list = useMemo(() => { const hit = matcher(q); return d.trainers.filter((t) => ok(t) && hit(text.get(t.id)!)); }, [d, q, text, level]);
   const t = d.trainerById.get(id ?? -1) ?? list[0];
-  return <Split open={id !== null} tab="trainers" k={t?.id} list={<ListPane data={list} id={(x) => x.id} count={`${list.length} trainers`} empty="No trainers match." head={<><Search id="trainer-search" value={q} set={setQ} hint="Search a trainer, place or Pokémon" />{pick}</>} row={(x) => <TrainerRow t={x} on={x === t} />} />}>
+  return <Split open={id !== null} tab="trainers" k={t?.id} list={<ListPane data={list} id={(x) => x.id} count={`${list.length} trainers`} empty="No trainers match." head={<><Search id="trainer-search" value={q} set={setQ} hint="Search a trainer, place or Pokémon" /></>} filters={pick} on={[level]} row={(x) => <TrainerRow t={x} on={x === t} />} />}>
     {t && <><H2>{t.className} {t.name}</H2><View style={{ marginTop: 12 }}><TrainerCard t={t} title={false} /></View></>}</Split>;
 }
