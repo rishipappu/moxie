@@ -5,7 +5,7 @@ import type { Region } from '../core';
 import { monLabel, useDex } from './dex';
 import { go, linkProps } from './routes';
 import { useTheme } from './theme';
-import { Icon, MonIcon, Pick, T, usePane, useWide, web } from './ui';
+import { Icon, ItemPic, MonIcon, Pick, T, usePane, useWide, web } from './ui';
 
 /** One map on its own, for a place's page. */
 export function MapPicture({ id }: { id: number }) {
@@ -16,7 +16,27 @@ export function MapPicture({ id }: { id: number }) {
   }, [d, id]);
   if (!uri || !size[0]) return null;
   const scale = Math.min((pane || 600) / size[0], 340 / size[1], 24), w = size[0] * scale, h = size[1] * scale;
-  return <View style={{ backgroundColor: t.sea, borderRadius: 16, overflow: 'hidden', alignSelf: 'flex-start' }}><Image source={{ uri }} accessibilityLabel={`Map of ${d.maps[id].name}`} style={[{ width: w, height: h }, web && scale >= 16 && ({ imageRendering: 'pixelated' } as object)]} /></View>;
+  return <View style={{ backgroundColor: t.sea, overflow: 'hidden', alignSelf: 'flex-start' }}><Image source={{ uri }} accessibilityLabel={`Map of ${d.maps[id].name}`} style={[{ width: w, height: h }, web && scale >= 16 && ({ imageRendering: 'pixelated' } as object)]} /></View>;
+}
+
+const ACROSS = 11, DOWN = 7, STEP = 16;
+/** A small picture of one spot, with the tile marked. Without a tile it shows the whole map. `item` is drawn on the tile. */
+export function Spot({ map, x, y, item, wait }: { map: number; x?: number; y?: number; item: number; wait: number }) {
+  const d = useDex(), t = useTheme(), [uri, setUri] = useState(''), size = useMemo(() => d.atlas.size(map), [d, map]);
+  const exact = !!size && x !== undefined && y !== undefined && x >= 0 && y >= 0 && x < size[0] && y < size[1];
+  const w = size ? Math.min(ACROSS, size[0]) : 0, h = size ? Math.min(DOWN, size[1]) : 0, hold = (v: number, room: number, all: number) => Math.max(0, Math.min(all - room, v - (room >> 1)));
+  const left = exact ? hold(x!, w, size[0]) : 0, top = exact ? hold(y!, h, size[1]) : 0;
+  useEffect(() => { // one at a time, after the words have painted
+    if (!size) return;
+    const later = setTimeout(() => setUri(exact ? d.picture(`s${map}.${left}.${top}`, () => d.atlas.picture(map, 16, { x: left, y: top, width: w, height: h }), 1, true) : d.picture(`m${map}.4`, () => d.atlas.picture(map, 4), 1, true)), 20 + wait * 25);
+    return () => clearTimeout(later);
+  }, [d, map, left, top, exact]);
+  if (!size) return null;
+  const W = ACROSS * STEP, H = DOWN * STEP, dx = (W - w * STEP) / 2, dy = (H - h * STEP) / 2;
+  return <View role="img" aria-label={exact ? `The spot on ${d.maps[map].name}` : `Map of ${d.maps[map].name}`} style={{ width: W, height: H, backgroundColor: t.sea, overflow: 'hidden' }}>
+    {!!uri && <Image source={{ uri }} fadeDuration={0} resizeMode={exact ? 'stretch' : 'contain'} style={[exact ? { position: 'absolute', left: dx, top: dy, width: w * STEP, height: h * STEP } : { width: W, height: H }, web && exact && ({ imageRendering: 'pixelated' } as object)]} />}
+    {!!uri && exact && <View style={{ position: 'absolute', left: dx + (x! - left) * STEP - 5, top: dy + (y! - top) * STEP - 5, width: STEP + 10, height: STEP + 10, borderWidth: 1, borderColor: '#fff' }}><View style={{ flex: 1, borderWidth: 3, borderColor: '#d11f2a', alignItems: 'center', justifyContent: 'center' }}>{item > 0 && <ItemPic id={item} size={18} />}</View></View>}
+  </View>;
 }
 
 const UNIT = 8; // screen pixels a block takes at scale 1
@@ -91,7 +111,7 @@ export function MapPage({ id }: { id: number | null }) {
   const options = useMemo(() => region ? [['', 'Choose a place'] as [string, string], ...region.places.map((p): [string, string] => [String(p.map), d.maps[p.map].name]).sort((a, b) => a[1].localeCompare(b[1], undefined, { numeric: true }))] : [], [region, d]);
   if (!region) return <T c="soft" style={{ padding: 20 }}>No maps could be drawn from this ROM.</T>;
   const inside = (p: Place) => { const s = seen.s * UNIT; return seen.x + (p.x + p.width) * s > -80 && seen.x + p.x * s < box.w + 80 && seen.y + (p.y + p.height) * s > -80 && seen.y + p.y * s < box.h + 80; };
-  const px = seen.s * UNIT, detail = px > 11 ? 16 : px > 4.6 ? 8 : 4, picked = region.places.find((p) => p.map === id), tour = (n: number, label: string, icon: string) => <Pressable role="button" aria-label={label} onPress={() => { if (n) zoom(n); else move(0, 0, fit); settle(); }} style={{ width: 46, height: 46, borderRadius: 12, backgroundColor: t.bg, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={24} color={t.ink} /></Pressable>;
+  const px = seen.s * UNIT, detail = px > 11 ? 16 : px > 4.6 ? 8 : 4, picked = region.places.find((p) => p.map === id), tour = (n: number, label: string, icon: string) => <Pressable role="button" aria-label={label} onPress={() => { if (n) zoom(n); else move(0, 0, fit); settle(); }} style={{ width: 46, height: 46, backgroundColor: t.bg, borderWidth: 1, borderColor: t.line, alignItems: 'center', justifyContent: 'center' }}><Icon name={icon} size={24} color={t.ink} /></Pressable>;
   const named = new Set<string>(), taken: { x: number; y: number; w: number }[] = [], labels = region.places.filter((p) => { const m = d.maps[p.map], town = m.type === 1 || m.type === 2; if (named.has(m.area) || (!town && px < 3.6 && region.places.length > 6) || p.width * p.height < 200) return false;
     // Leave out a name that would sit on top of another.
     const x = (p.x + p.width / 2) * px, y = (p.y + p.height / 2) * px, w = m.area.length * 7.4 + 16;
@@ -105,7 +125,7 @@ export function MapPage({ id }: { id: number | null }) {
       {box.w > 0 && <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: region.width * UNIT, height: region.height * UNIT, transformOrigin: '0 0', transform: [{ translateX: ax }, { translateY: ay }, { scale: as }] }}>
         {region.places.slice(0, shown).map((p) => <Tile key={p.map} p={p} k={inside(p) ? detail : 4} on={p.map === id ? 4 / seen.s : 0} press={press} name={d.maps[p.map].name} />)}
         {labels.map((p) => <Animated.View key={`l${p.map}`} pointerEvents="none" style={{ position: 'absolute', left: (p.x + p.width / 2) * UNIT, top: (p.y + p.height / 2) * UNIT, width: 0, height: 0, alignItems: 'center', justifyContent: 'center', transform: [{ scale: inverse }] }}>
-          <View style={{ position: 'absolute', left: -120, width: 240, top: -12, alignItems: 'center' }}><View style={{ backgroundColor: 'rgba(10,12,20,.78)', borderRadius: 7, paddingHorizontal: 7, paddingVertical: 1 }}><T s={13} w={600} lines={1} style={{ color: '#fff' }}>{d.maps[p.map].area}</T></View></View></Animated.View>)}
+          <View style={{ position: 'absolute', left: -120, width: 240, top: -12, alignItems: 'center' }}><View style={{ backgroundColor: 'rgba(10,12,20,.78)', paddingHorizontal: 7, paddingVertical: 1 }}><T s={13} w={600} lines={1} style={{ color: '#fff' }}>{d.maps[p.map].area}</T></View></View></Animated.View>)}
       </Animated.View>}
       <View style={{ position: 'absolute', right: 14, top: 14, gap: 8 }}>{tour(1.6, 'Zoom in', 'plus')}{tour(1 / 1.6, 'Zoom out', 'minus')}{tour(0, 'Show the whole region', 'fit')}</View>
       {id !== null && d.maps[id] && asked === at && <PlaceCard id={id} />}
@@ -116,7 +136,7 @@ export function MapPage({ id }: { id: number | null }) {
 function PlaceCard({ id }: { id: number }) {
   const d = useDex(), t = useTheme(), m = d.maps[id], mons = [...new Set((d.tablesByMap.get(id) ?? []).flatMap((e) => e.slots.map((s) => s.species)))], n = (d.trainersByMap.get(id) ?? []).length, items = (d.sourcesByMap.get(id) ?? []).length;
   const bits = [n && `${n} ${n === 1 ? 'trainer' : 'trainers'}`, items && `${items} ${items === 1 ? 'item' : 'items'}`].filter(Boolean).join(', ');
-  return <View style={[{ position: 'absolute', left: 14, right: 14, bottom: 14, maxWidth: 400, backgroundColor: t.bg, borderRadius: 18, padding: 14, gap: 6 }, web && ({ cursor: 'auto' } as object)]}>
+  return <View style={[{ position: 'absolute', left: 14, right: 14, bottom: 14, maxWidth: 400, backgroundColor: t.bg, padding: 14, gap: 6 }, web && ({ cursor: 'auto' } as object)]}>
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T s={20} w={600} style={{ flex: 1 }}>{m.name}</T><Pressable role="button" aria-label="Close" onPress={() => go('map')} style={{ padding: 8 }}><Icon name="close" size={22} color={t.soft} /></Pressable></View>
     {mons.length > 0 ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' }}>{mons.slice(0, 9).map((s) => <Pressable key={s} {...linkProps('dex', s)} aria-label={monLabel(d.species[s])}><MonIcon id={s} size={36} /></Pressable>)}{mons.length > 9 && <T s={14} c="soft">+{mons.length - 9}</T>}</View> : <T s={15} c="soft">No wild Pokémon</T>}
     {!!bits && <T s={15}>{bits}</T>}

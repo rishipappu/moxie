@@ -59,7 +59,7 @@ export interface StaticBattle { species: number; level: number; item: number; ma
 
 /** Maps joined edge to edge, measured in 16-pixel blocks. */
 export interface Region { name: string; width: number; height: number; towns: number; places: { map: number; x: number; y: number; width: number; height: number }[] }
-export interface Atlas { regions: Region[]; /** Draws one map at `scale` pixels a block: 1, 2, 4, 8 or 16. */ picture(map: number, scale: number): Bitmap | null; /** Width and height in blocks. */ size(map: number): [number, number] | null }
+export interface Atlas { regions: Region[]; /** Draws one map at `scale` pixels a block: 1, 2, 4, 8 or 16. `cut` draws only that part, in blocks, and must lie inside the map. */ picture(map: number, scale: number, cut?: { x: number; y: number; width: number; height: number }): Bitmap | null; /** Width and height in blocks. */ size(map: number): [number, number] | null }
 
 export interface RomData {
   title: string; code: string; revision: number; engine: string; size: number;

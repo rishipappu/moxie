@@ -17,7 +17,8 @@ import { Pokedex } from './pokedex';
 import { go, linkProps, reset, TABS, useRoute, type Tab } from './routes';
 import { Shelf } from './shelf';
 import { ModeContext, ThemeProvider, useMode, useTheme, type Mode } from './theme';
-import { Choice, HintHost, Icon, IconBtn, LevelContext, LookButton, T, useEdge, useStrip, web, Wordmark } from './ui';
+import { Choice, HintHost, Icon, IconBtn, LevelContext, LookButton, T, useEdge, useStrip, web } from './ui';
+import { Wordmark } from './wordmark';
 
 interface Open { dex: Dex; entry: Entry }
 
@@ -72,7 +73,7 @@ function Game({ open: { dex, entry }, error, leave }: { open: Open; error: strin
   return <LevelContext.Provider value={{ level, set: setLevel }}><HintHost reset={`${route.tab}${route.id}`}><View style={{ flex: 1, backgroundColor: t.bg }}>
     <View role="banner" style={{ backgroundColor: t.head, paddingTop: 10 + edge.top, paddingLeft: edge.left, paddingRight: edge.right, paddingBottom: strip ? 0 : 10, gap: 10 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-        <Wordmark /><View style={{ flex: 1, minWidth: 0 }}>{strip && <View style={{ borderLeftWidth: 1, borderColor: t.headSoft, marginLeft: 6, paddingLeft: 16 }}><GameName {...name} /></View>}</View>
+        <Wordmark head /><View style={{ flex: 1, minWidth: 0 }}>{strip && <View style={{ borderLeftWidth: 1, borderColor: t.headSoft, marginLeft: 6, paddingLeft: 16 }}><GameName {...name} /></View>}</View>
         <LookButton /><IconBtn head label="Games" icon="games" onPress={leave} /></View>
       {!strip && <View style={{ paddingHorizontal: 16 }}><GameName {...name} /></View>}
       {strip ? <TabStrip tab={route.tab} /> : <TabMenu tab={route.tab} />}
@@ -88,13 +89,13 @@ function TabMenu({ tab }: { tab: Tab }) {
   const t = useTheme(), edge = useEdge(), [open, setOpen] = useState(false), [at, setAt] = useState({ x: 16, y: 0, w: 0 }), ref = useRef<View>(null), close = () => setOpen(false);
   const show = () => ref.current?.measureInWindow((x, y, w, h) => { const page = web ? document.body.getBoundingClientRect() : { x: 0, y: 0 }; setAt({ x: x - page.x, y: y - page.y + h + 6, w }); setOpen(true); });
   return <View role="navigation" style={{ paddingHorizontal: 16 }}>
-    <Pressable ref={ref} role="button" aria-label={`Page: ${TABS.find(([k]) => k === tab)![1]}`} aria-expanded={open} onPress={show} style={({ pressed }) => ({ minHeight: 44, borderRadius: 12, backgroundColor: t.headDeep, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', opacity: pressed ? 0.8 : 1 })}><T w={600} c="headInk" style={{ flex: 1 }}>{TABS.find(([k]) => k === tab)![1]}</T><Icon name="chevronDown" size={24} color={t.headInk} /></Pressable>
+    <Pressable ref={ref} role="button" aria-label={`Page: ${TABS.find(([k]) => k === tab)![1]}`} aria-expanded={open} onPress={show} style={({ pressed }) => ({ minHeight: 44, backgroundColor: t.headDeep, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', opacity: pressed ? 0.8 : 1 })}><T w={600} c="headInk" style={{ flex: 1 }}>{TABS.find(([k]) => k === tab)![1]}</T><Icon name="chevronDown" size={24} color={t.headInk} /></Pressable>
     {open && <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={close}><Pressable aria-label="Close" onPress={close} style={{ flex: 1, backgroundColor: t.veil }}>
-      <ScrollView style={{ position: 'absolute', left: at.x, top: at.y, width: at.w, bottom: edge.bottom + 12 }} contentContainerStyle={{ backgroundColor: t.bg, borderRadius: 14, padding: 6 }}>{TABS.map(([k, n]) => <Choice key={k} on={k === tab} label={n} onPress={() => { close(); go(k); }} />)}</ScrollView></Pressable></Modal>}
+      <ScrollView style={{ position: 'absolute', left: at.x, top: at.y, width: at.w, bottom: edge.bottom + 12 }} contentContainerStyle={{ backgroundColor: t.bg, padding: 6 }}>{TABS.map(([k, n]) => <Choice key={k} on={k === tab} label={n} onPress={() => { close(); go(k); }} />)}</ScrollView></Pressable></Modal>}
   </View>;
 }
 function TabStrip({ tab }: { tab: Tab }) {
   const t = useTheme();
   return <ScrollView horizontal showsHorizontalScrollIndicator={false} role="navigation" contentContainerStyle={{ paddingHorizontal: 12, gap: 2 }}>
-    {TABS.map(([k, name]) => { const on = k === tab; return <Pressable key={k} {...linkProps(k)} aria-current={on ? 'page' : undefined} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, borderTopLeftRadius: 12, borderTopRightRadius: 12, backgroundColor: on ? t.bg : hovered ? t.headDeep : 'transparent' })}><T w={on ? 600 : 400} c={on ? 'ink' : 'headInk'}>{name}</T></Pressable>; })}</ScrollView>;
+    {TABS.map(([k, name]) => { const on = k === tab; return <Pressable key={k} {...linkProps(k)} aria-current={on ? 'page' : undefined} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 42, justifyContent: 'center', paddingHorizontal: 14, backgroundColor: on ? t.bg : hovered ? t.headDeep : 'transparent' })}><T w={on ? 600 : 400} c={on ? 'ink' : 'headInk'}>{name}</T></Pressable>; })}</ScrollView>;
 }

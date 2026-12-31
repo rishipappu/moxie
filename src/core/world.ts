@@ -60,7 +60,7 @@ export function buildWorld(rom: Rom, t: GameTables): Omit<RomData, 'code' | 'rev
   const trees = new Map(findBerryTrees(rom).map((x) => [x.tree, x.berry]));
   const firstBerry = items.findIndex((i) => /^cheri berry$/i.test(i.name));
   const seenSource = new Set<string>();
-  const addSource = (s: ItemSource) => { const spot = s.kind === 'gift' ? '' : `${s.x},${s.y}`, k = [s.item, s.kind, s.map, spot, s.species, s.note].join(); if (s.item > 0 && s.item < items.length && !seenSource.has(k)) { seenSource.add(k); sources.push(s); } };
+  const addSource = (s: ItemSource) => { const spot = s.kind === 'gift' || s.kind === 'shop' ? '' : `${s.x},${s.y}`, k = [s.item, s.kind, s.map, spot, s.species, s.note].join(); if (s.item > 0 && s.item < items.length && !seenSource.has(k)) { seenSource.add(k); sources.push(s); } };
   const difficultyOf = new Map<number, Set<string>>();
   const tradeAt = new Map<number, number>();
 
@@ -82,11 +82,11 @@ export function buildWorld(rom: Rom, t: GameTables): Omit<RomData, 'code' | 'rev
         }
       }
       for (const i of e.items) addSource({ item: i.item || template, kind: i.found ? 'ground' : 'gift', map: m.index, quantity: i.quantity, x, y });
-      for (const shop of e.shops) for (const item of shop) addSource({ item, kind: 'shop', map: m.index });
+      for (const shop of e.shops) for (const item of shop) addSource({ item, kind: 'shop', map: m.index, x, y });
       for (const [list, kind] of [[e.wild, 'battle'], [e.gifts, 'gift']] as const) for (const w of list) {
         const k = 'egg' in w && w.egg ? 'egg' : kind;
         if (!statics.some((s) => s.map === m.index && s.species === w.species && s.level === w.level && s.kind === k)) statics.push({ species: w.species, level: w.level, item: w.item, map: m.index, kind: k });
-        if (w.item) addSource({ item: w.item, kind: 'gift', map: m.index, note: `Held by ${species[w.species].name}` });
+        if (w.item) addSource({ item: w.item, kind: 'gift', map: m.index, x, y, note: `Held by ${species[w.species].name}` });
       }
       for (const n of e.trades) if (n < 16) tradeAt.set(n, m.index);
       for (const x of e.trainers) if (!m.events.trainers.some((y) => y.id === x.id)) m.events.trainers.push(x);

@@ -19,6 +19,8 @@ export interface Dex extends RomData {
   difficulties: string[];
   modern: boolean;
   guide: Guide; stops: Stop[];
+  /** Every move a Pokémon can know: by level, machine, tutor or egg, or from the Pokémon it evolves from. */
+  learnable(species: number): Set<number>;
   /** Artwork as a data URI, made once. */
   picture(key: string, make: () => Bitmap | null, zoom: number, opaque?: boolean): string;
 }
@@ -35,7 +37,7 @@ export function buildDex(bytes: Uint8Array): Dex {
   for (const s of d.statics) add(s.species, s.map);
   const trainersByMap = new Map<number, Trainer[]>();
   for (const t of d.trainers) for (const m of t.maps) { if (!trainersByMap.has(m)) trainersByMap.set(m, []); trainersByMap.get(m)!.push(t); }
-  const used = new Set(d.trainers.flatMap((t) => (t.difficulty ? t.difficulty.split(', ') : []))), art = new Map<string, string>();
+  const used = new Set(d.trainers.flatMap((t) => (t.difficulty ? t.difficulty.split(', ') : []))), art = new Map<string, string>(), known = new Map<number, Set<number>>();
   return {
     ...d, foundAt, trainersByMap, order: storyOrder(d),
     listed: d.species.filter((s) => s.id && s.bst > 0 && s.name && !/^[?\- ]+$/.test(s.name)),
@@ -46,8 +48,29 @@ export function buildDex(bytes: Uint8Array): Dex {
     difficulties: ['Vanilla', 'Difficult', 'Expert', 'Insane'].filter((x) => used.has(x)),
     modern: d.types.includes('Fairy'),
     ...(({ guide, stops }) => ({ guide, stops }))(walkthrough(d)),
+    learnable(id) {
+      let out = known.get(id);
+      if (!out) { out = learnable(d, id); known.set(id, out); }
+      return out;
+    },
     picture(key, make, zoom, opaque) { let u = art.get(key); if (u === undefined) { const b = make(); u = b ? toPng(b, zoom, opaque) : ''; art.set(key, u); } return u; },
   };
+}
+function learnable(d: RomData, id: number): Set<number> {
+  const out = new Set<number>(), seen = new Set<number>();
+  let at = id;
+  while (at && d.species[at] && !seen.has(at)) {
+    seen.add(at);
+    const s: Species = d.species[at], take = (x: Species) => { for (const l of x.learnset) out.add(l.move); for (const n of x.tms) if (d.tmhm[n]) out.add(d.tmhm[n].move); for (const m of [...x.tutors, ...x.eggMoves]) out.add(m); };
+    // A form taken in battle keeps the moves of the Pokémon it was.
+    const kin = /^(Mega|Primal|Gigantamax)/.test(s.form) ? d.species.find((x) => x.name === s.name && x.dex === s.dex && !x.form) : undefined;
+    take(s); if (kin) take(kin);
+    at = (kin ?? s).evolvesFrom;
+  }
+  // Sketch copies any move for good.
+  if ([...out].some((m) => d.moves[m]?.name === 'Sketch')) for (const m of d.moves) out.add(m.id);
+  out.delete(0);
+  return out;
 }
 export const DexContext = createContext<Dex>(null!);
 export const useDex = () => useContext(DexContext);

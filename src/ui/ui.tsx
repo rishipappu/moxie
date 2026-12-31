@@ -7,7 +7,6 @@ import { STAT_NAMES, type Bitmap, type Stats, type Trainer } from '../core';
 import { fits, matcher, monLabel, topLevel, useDex } from './dex';
 import icons from './icons.json';
 import { back, go, linkProps, type Tab } from './routes';
-import { Logo } from './logo';
 import { ModeContext, useTheme, type Mode, type Theme } from './theme';
 
 export const SHORT = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
@@ -41,31 +40,29 @@ export const Icon = ({ name, size = 20, color }: { name: string; size?: number; 
 
 export function Btn({ label, onPress, icon, kind = 'plain', disabled }: { label: string; onPress: () => void; icon?: string; kind?: 'plain' | 'main' | 'head'; disabled?: boolean }) {
   const t = useTheme(), ink = kind === 'main' ? t.popInk : kind === 'head' ? t.headInk : t.ink;
-  return <Pressable role="button" aria-label={label} disabled={disabled} onPress={onPress} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, borderRadius: 12, backgroundColor: kind === 'main' ? t.pop : kind === 'head' ? t.headDeep : t.card, borderWidth: kind === 'plain' ? 1 : 0, borderColor: t.line, opacity: disabled ? 0.5 : pressed ? 0.7 : hovered ? 0.88 : 1 })}>
+  return <Pressable role="button" aria-label={label} disabled={disabled} onPress={onPress} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 44, paddingHorizontal: 16, backgroundColor: kind === 'main' ? t.pop : kind === 'head' ? t.headDeep : t.card, borderWidth: kind === 'plain' ? 1 : 0, borderColor: t.line, opacity: disabled ? 0.5 : pressed ? 0.7 : hovered ? 0.88 : 1 })}>
     {icon && <Icon name={icon} color={ink} />}<Text style={[face(600), { fontSize: 16, color: ink }]}>{label}</Text></Pressable>;
 }
 
 /** Square button with a picture on it. `quiet` is for use on the header. */
 export function IconBtn({ label, icon, onPress, size = 44, head, disabled }: { label: string; icon: string; onPress: () => void; size?: number; head?: boolean; disabled?: boolean }) {
   const t = useTheme();
-  return <Pressable role="button" aria-label={label} disabled={disabled} onPress={onPress} hitSlop={Math.max(0, (44 - size) / 2)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ width: size, height: size, borderRadius: size > 36 ? 12 : 9, alignItems: 'center', justifyContent: 'center', backgroundColor: head ? t.headDeep : t.card, borderWidth: head ? 0 : 1, borderColor: t.line, opacity: disabled ? 0.5 : pressed ? 0.7 : hovered ? 0.88 : 1 })}><Icon name={icon} size={Math.round(size * 0.54)} color={head ? t.headInk : t.ink} /></Pressable>;
+  return <Pressable role="button" aria-label={label} disabled={disabled} onPress={onPress} hitSlop={Math.max(0, (44 - size) / 2)} style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ width: size, height: size, alignItems: 'center', justifyContent: 'center', backgroundColor: head ? t.headDeep : t.card, borderWidth: head ? 0 : 1, borderColor: t.line, opacity: disabled ? 0.5 : pressed ? 0.7 : hovered ? 0.88 : 1 })}><Icon name={icon} size={Math.round(size * 0.54)} color={head ? t.headInk : t.ink} /></Pressable>;
 }
 const MODES: [Mode, string, string][] = [['auto', 'Match my device', 'auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
 /** Light, dark, or whatever the device uses. */
 export function LookButton() {
   const t = useTheme(), { mode, set } = useContext(ModeContext), [open, setOpen] = useState(false), close = () => setOpen(false);
   return <><IconBtn head label="Light or dark mode" icon={t.dark ? 'moon' : 'sun'} onPress={() => setOpen(true)} />
-    {open && <Modal visible transparent animationType="fade" onRequestClose={close}><Pressable aria-label="Close" onPress={close} style={{ flex: 1, backgroundColor: t.veil, alignItems: 'center', justifyContent: 'center', padding: 24 }}><View style={{ width: '100%', maxWidth: 320, backgroundColor: t.bg, borderRadius: 16, padding: 8 }}>
+    {open && <Modal visible transparent animationType="fade" onRequestClose={close}><Pressable aria-label="Close" onPress={close} style={{ flex: 1, backgroundColor: t.veil, alignItems: 'center', justifyContent: 'center', padding: 24 }}><View style={{ width: '100%', maxWidth: 320, backgroundColor: t.bg, padding: 8 }}>
       <T s={18} w={600} style={{ padding: 10 }}>Appearance</T>{MODES.map(([m, n, icon]) => <Choice key={m} on={m === mode} label={n} icon={icon} onPress={() => { set(m); close(); }} />)}</View></Pressable></Modal>}</>;
 }
 export function Choice({ on, label, icon, onPress, link }: { on?: boolean; label: string; icon?: string; onPress?: () => void; link?: object }) {
   const t = useTheme();
-  return <Pressable role="option" aria-selected={!!on} onPress={onPress} {...link} style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingHorizontal: 12, borderRadius: 10, backgroundColor: on ? t.picked : hovered || pressed ? t.card : 'transparent' })}>{icon && <Icon name={icon} color={t.ink} />}<T w={on ? 600 : 400} style={{ flex: 1 }}>{label}</T>{on && <Icon name="check" color={t.accent} />}</Pressable>;
+  return <Pressable role="option" aria-selected={!!on} onPress={onPress} {...link} style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingHorizontal: 12, backgroundColor: on ? t.picked : hovered || pressed ? t.card : 'transparent' })}>{icon && <Icon name={icon} color={t.ink} />}<T w={on ? 600 : 400} style={{ flex: 1 }}>{label}</T>{on && <Icon name="check" color={t.accent} />}</Pressable>;
 }
 
 // ---------- Artwork ----------
-/** The mark with the name beside it. */
-export const Wordmark = ({ s = 25 }: { s?: number }) => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}><Logo size={48} /><T s={s} w={600} c="headInk" lines={1} style={{ letterSpacing: -0.6 }}>Moxie</T></View>;
 export function Art({ uri, size, alt = '' }: { uri: string; size: number; alt?: string }) {
   if (!uri) return <View style={{ width: size, height: size }} />;
   return <Image source={{ uri }} {...(alt ? { accessibilityLabel: alt, role: 'img' } : { 'aria-hidden': true })} resizeMode="contain" fadeDuration={0} style={[{ width: size, height: size }, web && ({ imageRendering: 'pixelated' } as object)]} />;
@@ -78,7 +75,7 @@ export const ItemPic = ({ id, size = 32 }: { id: number; size?: number }) => { c
 /** The badge as the trainer card draws it, or its number when this reader cannot find the picture. */
 export function BadgePic({ n, size = 40 }: { n: number; size?: number }) {
   const d = useDex(), t = useTheme(), uri = n ? d.picture(`b${n}`, () => d.art.badge(n), web ? 1 : 4) : '', inner = Math.round((size * 0.8) / 16) * 16;
-  return <View style={{ width: size, height: size, borderRadius: 12, backgroundColor: uri ? 'transparent' : t.head, alignItems: 'center', justifyContent: 'center' }}>{uri ? <Art uri={uri} size={inner} /> : <T w={600} s={18} c="headInk">{n || '–'}</T>}</View>;
+  return <View style={{ width: size, height: size, backgroundColor: uri ? 'transparent' : t.head, alignItems: 'center', justifyContent: 'center' }}>{uri ? <Art uri={uri} size={inner} /> : <T w={600} s={18} c="headInk">{n || '–'}</T>}</View>;
 }
 export const PartyIcons = ({ t, size = 32 }: { t: Trainer; size?: number }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>{t.party.map((p, i) => <MonIcon key={i} id={p.species} size={size} />)}</View>;
 
@@ -91,17 +88,17 @@ export const typeColor = (n: string) => COLORS[n] ?? '#888';
 /** `bare` is the three-letter badge used in tight rows. */
 export function TypeTag({ id, big, bare, name }: { id?: number; big?: boolean; bare?: boolean; name?: string }) {
   const types = useDex().types, n = name ?? types[id!] ?? '?';
-  return <View {...(bare ? { role: 'img', 'aria-label': n } : {})} style={{ backgroundColor: typeColor(n), borderRadius: 4, borderWidth: 1, borderColor: 'rgba(0,0,0,.2)', width: bare ? 36 : big ? 82 : 68, height: big ? 29 : 24, alignItems: 'center', justifyContent: 'center' }}>
+  return <View {...(bare ? { role: 'img', 'aria-label': n } : {})} style={{ backgroundColor: typeColor(n), borderWidth: 1, borderColor: 'rgba(0,0,0,.2)', width: bare ? 36 : big ? 82 : 68, height: big ? 29 : 24, alignItems: 'center', justifyContent: 'center' }}>
     <Text style={[TYPE_FACE, { color: '#fff', fontSize: big ? 14 : 12, lineHeight: 16, textTransform: 'uppercase', textShadowColor: 'rgba(0,0,0,.7)', textShadowOffset: { width: 1, height: 1 }, textShadowRadius: 2 }]}>{bare ? n.slice(0, 3) : n}</Text></View>;
 }
 export const Types = ({ ids, big, bare }: { ids: number[]; big?: boolean; bare?: boolean }) => <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{ids.map((t) => <TypeTag key={t} id={t} big={big} bare={bare} />)}</View>;
-export const Chip = ({ children }: { children: ReactNode }) => { const t = useTheme(); return <View style={{ backgroundColor: t.picked, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 1, alignSelf: 'flex-start' }}><T s={14} w={600}>{children}</T></View>; };
+export const Chip = ({ children }: { children: ReactNode }) => { const t = useTheme(); return <View style={{ backgroundColor: t.picked, paddingHorizontal: 8, paddingVertical: 1, alignSelf: 'flex-start' }}><T s={14} w={600}>{children}</T></View>; };
 
 /** Pokémon Database changes a bar's color every 30 points, from red to turquoise. */
 const RANKS = ['#f34444', '#ff7f0f', '#ffdd57', '#a0e515', '#23cd5e', '#00c2b8'];
 export const statColor = (n: number) => RANKS[Math.min(5, Math.floor(n / 30))];
 const range = (b: number, i: number): [number, number] => (i ? [Math.floor((2 * b + 5) * 0.9), Math.floor((2 * b + 99) * 1.1)] : b === 1 ? [1, 1] : [2 * b + 110, 2 * b + 204]);
-const Bar = ({ v, h }: { v: number; h: number }) => <View style={{ flex: 1, minWidth: 0 }}><View style={{ height: h, borderRadius: 4, borderWidth: 1, borderColor: 'rgba(0,0,0,.15)', backgroundColor: statColor(v), width: `${Math.min(100, (v / 180) * 100)}%` }} /></View>;
+const Bar = ({ v, h }: { v: number; h: number }) => <View style={{ flex: 1, minWidth: 0 }}><View style={{ height: h, borderWidth: 1, borderColor: 'rgba(0,0,0,.15)', backgroundColor: statColor(v), width: `${Math.min(100, (v / 180) * 100)}%` }} /></View>;
 /** Base stats as Pokémon Database draws them, with the lowest and highest value at level 100. */
 export function StatBars({ stats, bst }: { stats: Stats; bst: number }) {
   const t = useTheme(), row = { flexDirection: 'row', alignItems: 'center', gap: 12, borderTopWidth: 1, borderColor: t.line, minHeight: 34 } as const, num = { width: 34, textAlign: 'right' } as const;
@@ -117,7 +114,7 @@ export function MiniBars({ stats, bst, now, level }: { stats: Stats; bst: number
 /** Physical, special and status marks. */
 export function Kind({ of }: { of: string }) {
   const [bg, ink, d] = of === 'Physical' ? ['#c92112', '#ffd84a', 'M12 1l2.6 6.2L20.5 4l-2 6 5 2-5 2 2 6-5.9-3.2L12 23l-2.6-6.2L3.5 20l2-6-5-2 5-2-2-6 5.9 3.2z'] : of === 'Special' ? ['#4f5870', '#ffffff', 'M12 1a11 11 0 100 22 11 11 0 000-22zm0 3a8 8 0 110 16 8 8 0 010-16zm0 4a4 4 0 100 8 4 4 0 000-8z'] : ['#8c888c', '#ffffff', 'M12 1a11 11 0 100 22 11 11 0 000-22zm0 3v16a8 8 0 010-16z'];
-  return <View role="img" aria-label={of} style={{ width: 32, height: 22, borderRadius: 4, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Svg width={16} height={16} viewBox="0 0 24 24"><Path fillRule="evenodd" d={d} fill={ink} /></Svg></View>;
+  return <View role="img" aria-label={of} style={{ width: 32, height: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}><Svg width={16} height={16} viewBox="0 0 24 24"><Path fillRule="evenodd" d={d} fill={ink} /></Svg></View>;
 }
 /** A quiet one-line note. `big` is the one on a boss's own page. */
 export const Cap = ({ level, big }: { level: number; big?: boolean }) => <T s={big ? 15 : 13} c="soft" lines={1} style={{ lineHeight: 20 }}>Level cap <T s={big ? 15 : 13} w={600}>{level}</T></T>;
@@ -135,7 +132,7 @@ export function HintHost({ children, reset }: { children: ReactNode; reset: unkn
   const width = Math.min(300, box.w - 24), left = note ? Math.max(12, Math.min(box.w - width - 12, note.x - box.x + note.w / 2 - width / 2)) : 0, above = note ? note.y - box.y - tall - 8 : 0, top = note ? (above > 8 ? above : note.y - box.y + note.h + 8) : 0;
   return <HintContext.Provider value={open}><View ref={root} collapsable={false} style={{ flex: 1 }}>{children}
     {note && note.touch && <Pressable aria-label="Close" onPress={() => { if (Date.now() - lifted > 350) setNote(null); }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, zIndex: 40 }} />}
-    {note && box.w > 0 && <View role="tooltip" pointerEvents="none" aria-live="polite" onLayout={(e) => setTall(e.nativeEvent.layout.height)} style={{ position: 'absolute', zIndex: 41, left, top, width, opacity: tall ? 1 : 0, backgroundColor: t.head, borderRadius: 12, borderWidth: 1, borderColor: t.accent, padding: 12, gap: 2 }}><T w={600} c="headInk">{note.title}</T><T s={15} c="headInk">{note.text}</T></View>}
+    {note && box.w > 0 && <View role="tooltip" pointerEvents="none" aria-live="polite" onLayout={(e) => setTall(e.nativeEvent.layout.height)} style={{ position: 'absolute', zIndex: 41, left, top, width, opacity: tall ? 1 : 0, backgroundColor: t.head, borderWidth: 1, borderColor: t.accent, padding: 12, gap: 2 }}><T w={600} c="headInk">{note.title}</T><T s={15} c="headInk">{note.text}</T></View>}
   </View></HintContext.Provider>;
 }
 /** A word with a note: point at it with a mouse, or press or hold it on a touch screen. */
@@ -160,8 +157,16 @@ export function ItemLink({ id, s = 16 }: { id: number; s?: number }) {
 export const MapLink = ({ id }: { id: number }) => { const m = useDex().maps[id]; return m ? <A to="places" id={id}>{m.name}</A> : null; };
 export const MoveLink = ({ id, s }: { id: number; s?: number }) => <A to="moves" id={id} s={s}>{useDex().moves[id].name}</A>;
 
+/** A heading that opens the controls under it. `note` says what they are set to while closed. */
+export function Fold({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
+  const t = useTheme(), [open, setOpen] = useState(false);
+  return <View><Pressable role="button" aria-expanded={open} aria-label={title} onPress={() => setOpen(!open)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44, borderTopWidth: 1, borderColor: t.line }}>
+    <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, alignItems: 'baseline' }}><T s={15} w={600}>{title}</T>{!open && !!note && <T s={14} c="soft">{note}</T>}</View><View style={{ transform: [{ rotate: open ? '180deg' : '0deg' }] }}><Icon name="chevronDown" size={24} color={t.soft} /></View></Pressable>
+    {open && <View style={{ paddingBottom: 12 }}>{children}</View>}</View>;
+}
+
 // ---------- Forms ----------
-const field = (t: Theme): TextStyle => ({ minHeight: 44, borderWidth: 1, borderColor: t.soft, borderRadius: 12, paddingHorizontal: 12, backgroundColor: t.bg, color: t.ink, fontSize: 16, ...face(400) });
+const field = (t: Theme): TextStyle => ({ minHeight: 44, borderWidth: 1, borderColor: t.soft, paddingHorizontal: 12, backgroundColor: t.bg, color: t.ink, fontSize: 16, ...face(400) });
 export function Search({ id, value, set, hint }: { id: string; value: string; set: (s: string) => void; hint: string }) {
   const t = useTheme();
   return <TextInput nativeID={id} value={value} onChangeText={set} placeholder={hint} placeholderTextColor={t.soft} accessibilityLabel={hint} autoCorrect={false} autoCapitalize="none" autoComplete="off" clearButtonMode="while-editing" style={field(t)} />;
@@ -173,7 +178,7 @@ export function Num({ id, label, value, set, max, min = 0, width = 64 }: { id: s
 export function Check({ label, value, set }: { label: string; value: boolean; set: (v: boolean) => void }) {
   const t = useTheme();
   return <Pressable role="checkbox" aria-checked={value} aria-label={label} onPress={() => set(!value)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 40 }}>
-    <View style={{ width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: value ? t.pop : t.soft, backgroundColor: value ? t.pop : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{value && <Icon name="check" size={18} color={t.popInk} />}</View><T style={{ flexShrink: 1 }}>{label}</T></Pressable>;
+    <View style={{ width: 22, height: 22, borderWidth: 2, borderColor: value ? t.pop : t.soft, backgroundColor: value ? t.pop : 'transparent', alignItems: 'center', justifyContent: 'center' }}>{value && <Icon name="check" size={18} color={t.popInk} />}</View><T style={{ flexShrink: 1 }}>{label}</T></Pressable>;
 }
 export type Option = [string, string];
 /** A drop-down that works the same everywhere. Long lists get a search box. */
@@ -183,21 +188,21 @@ export function Pick({ id, label, value, set, options, art, hideLabel }: { id: s
   const close = () => { setOpen(false); setQ(''); };
   return <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 130, minWidth: 0, gap: 3 }}>
     {!hideLabel && <T s={14} c="soft">{label}</T>}
-    <Pressable nativeID={id} role="button" aria-label={`${label}: ${now}`} aria-expanded={open} onPress={() => setOpen(true)} style={{ minHeight: 44, borderWidth: 1, borderColor: t.soft, borderRadius: 12, paddingLeft: 12, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.bg }}>
+    <Pressable nativeID={id} role="button" aria-label={`${label}: ${now}`} aria-expanded={open} onPress={() => setOpen(true)} style={{ minHeight: 44, borderWidth: 1, borderColor: t.soft, paddingLeft: 12, paddingRight: 8, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: t.bg }}>
       {art?.(value)}<T lines={1} style={{ flex: 1 }}>{now}</T><Icon name="chevronDown" color={t.soft} /></Pressable>
     {open && <Modal visible transparent animationType="fade" onRequestClose={close}><Pressable aria-label="Close" onPress={close} style={{ flex: 1, backgroundColor: t.veil, justifyContent: 'center', alignItems: 'center', padding: 20 }}>
-      <Pressable onPress={() => {}} style={{ width: '100%', maxWidth: 420, maxHeight: '86%', backgroundColor: t.bg, borderRadius: 18, padding: 14, gap: 10, cursor: 'auto' } as ViewStyle}>
+      <Pressable onPress={() => {}} style={{ width: '100%', maxWidth: 420, maxHeight: '86%', backgroundColor: t.bg, padding: 14, gap: 10, cursor: 'auto' } as ViewStyle}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}><T s={20} w={600}>{label}</T><Pressable role="button" aria-label="Close" onPress={close} style={{ padding: 10 }}><Icon name="close" color={t.ink} size={24} /></Pressable></View>
         {options.length > 14 && <Search id={`${id}-find`} value={q} set={setQ} hint={`Search ${label.toLowerCase()}`} />}
         <FlatList data={list} keyExtractor={([v]) => v} style={{ flexGrow: 0, flexShrink: 1 }} keyboardShouldPersistTaps="handled" initialNumToRender={20} ListEmptyComponent={<T c="soft" style={{ padding: 12 }}>Nothing matches.</T>}
-          renderItem={({ item: [v, n] }) => <Pressable role="option" aria-selected={v === value} onPress={() => { set(v); close(); }} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 46, paddingHorizontal: 12, borderRadius: 10, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: v === value ? t.picked : hovered ? t.card : 'transparent' })}>{art?.(v)}<T w={v === value ? 600 : 400} style={{ flex: 1 }}>{n}</T></Pressable>} />
+          renderItem={({ item: [v, n] }) => <Pressable role="option" aria-selected={v === value} onPress={() => { set(v); close(); }} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 46, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: v === value ? t.picked : hovered ? t.card : 'transparent' })}>{art?.(v)}<T w={v === value ? 600 : 400} style={{ flex: 1 }}>{n}</T></Pressable>} />
       </Pressable></Pressable></Modal>}
   </View>;
 }
 /** A row of choices where one is on. */
-export function Swap({ label, options, value, set }: { label: string; options: { key: string; title: string; note?: string }[]; value: string; set: (k: string) => void }) {
+export function Swap({ label, options, value, set, fill }: { label: string; /** Share the full width. */ fill?: boolean; options: { key: string; title: string; note?: string }[]; value: string; set: (k: string) => void }) {
   const t = useTheme();
-  return <View role="tablist" aria-label={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{options.map((o) => { const on = o.key === value; return <Pressable key={o.key} role="tab" aria-selected={on} onPress={() => set(o.key)} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 44, justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 5, borderRadius: 12, borderWidth: 2, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.picked : hovered ? t.card : t.bg })}><T s={15} w={600}>{o.title}</T>{o.note && <T s={13} c="soft" style={{ lineHeight: 16 }}>{o.note}</T>}</Pressable>; })}</View>;
+  return <View role="tablist" aria-label={label} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{options.map((o) => { const on = o.key === value; return <Pressable key={o.key} role="tab" aria-selected={on} onPress={() => set(o.key)} style={({ hovered }: { hovered?: boolean; pressed: boolean }) => ({ minHeight: 44, ...(fill ? { flex: 1 } : {}), justifyContent: 'center', paddingHorizontal: 14, paddingVertical: 5, borderWidth: 2, borderColor: on ? t.accent : t.line, backgroundColor: on ? t.picked : hovered ? t.card : t.bg })}><T s={15} w={600}>{o.title}</T>{o.note && <T s={13} c="soft" style={{ lineHeight: 16 }}>{o.note}</T>}</Pressable>; })}</View>;
 }
 
 // ---------- Layout ----------
@@ -224,12 +229,13 @@ export function Back({ tab }: { tab: Tab }) {
 }
 /** The controls above a list, the list, and what to say when it is empty. */
 export function ListPane<X>({ head, count, data, row, id, empty }: { head: ReactNode; count?: string; data: X[]; row: (x: X) => ReactNode; id: (x: X) => string | number; empty: string }) {
-  return <FlatList data={data} keyExtractor={(x) => String(id(x))} renderItem={({ item }) => <>{row(item)}</>} initialNumToRender={16} windowSize={9} keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
-    ListHeaderComponent={<View style={{ gap: 10, paddingBottom: 8 }}>{head}{count && <T s={14} c="soft">{count}</T>}</View>} ListEmptyComponent={<T c="soft" style={{ paddingVertical: 20 }}>{empty}</T>} />;
+  const { line } = useTheme();
+  return <FlatList data={data} keyExtractor={(x) => String(id(x))} renderItem={({ item }) => <>{row(item)}</>} initialNumToRender={16} windowSize={9} keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingBottom: 48 }}
+    ListHeaderComponent={<View style={{ gap: 10, padding: 16, paddingBottom: 8, borderBottomWidth: 1, borderColor: line }}>{head}{count && <T s={14} c="soft">{count}</T>}</View>} ListEmptyComponent={<T c="soft" style={{ padding: 16 }}>{empty}</T>} />;
 }
 export function Row({ to, id, on, children }: { to: Tab; id: number; on?: boolean; children: ReactNode }) {
   const t = useTheme();
-  return <Pressable {...linkProps(to, id)} style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 6, paddingHorizontal: 10, borderRadius: 12, borderBottomWidth: 1, borderColor: t.line, backgroundColor: on ? t.picked : hovered || pressed ? t.card : 'transparent' })}>{children}</Pressable>;
+  return <Pressable {...linkProps(to, id)} style={({ hovered, pressed }: { hovered?: boolean; pressed: boolean }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 6, paddingHorizontal: 16, borderBottomWidth: 1, borderColor: t.line, backgroundColor: on ? t.picked : hovered || pressed ? t.card : 'transparent' })}>{children}</Pressable>;
 }
 export const Mid = ({ children }: { children: ReactNode }) => <View style={{ flex: 1, minWidth: 0, gap: 2 }}>{children}</View>;
 export const Val = ({ n, label }: { n: ReactNode; label: string }) => <View style={{ alignItems: 'flex-end' }}><T w={600}>{n}</T><T s={13} c="soft" style={{ lineHeight: 15 }}>{label}</T></View>;

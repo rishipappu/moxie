@@ -7,7 +7,7 @@ import { linkProps } from './routes';
 import { useTheme } from './theme';
 import { TrainerCard } from './party';
 import { A, Check, Facts, H2, H3, ItemLink, ItemPic, Line, ListPane, MapLink, Mid, MonIcon, MonLink, MoveLink, Pick, Row, Search, Split, T, TrainerRow, TypeTag, useDifficulty, Val, Swap } from './ui';
-import { MapPicture } from './map';
+import { MapPicture, Spot } from './map';
 import { Pressable } from 'react-native';
 
 export const KINDS: Record<ItemSourceKind, string> = { ground: 'On the ground', hidden: 'Hidden', gift: 'Given or picked up in an event', shop: 'For sale', wild: 'Held by wild Pokémon', berry: 'Berry tree', trade: 'In-game trade', pickup: 'Pickup ability' };
@@ -30,10 +30,26 @@ export function Items({ id }: { id: number | null }) {
     {it && <>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center', marginBottom: 16 }}><ItemPic id={it.id} size={80} /><View style={{ flex: 1, minWidth: 0, gap: 4 }}><H2>{it.name}</H2><T>{it.description}</T></View></View>
       <Facts rows={[...(it.teaches > 0 ? [['Teaches', <MoveLink key="m" id={it.teaches} />] as [string, React.ReactNode]] : []), ['Price', it.price ? `₽${it.price}` : 'Not sold']]} />
-      <H3>Where to get it</H3>
+      <H3>Where to find it</H3>
       {!src.length && <T>No location found. It may come from an event, a mini-game or a script this reader does not follow.</T>}
-      {(Object.keys(KINDS) as ItemSourceKind[]).map((k) => { const s = src.filter((x) => x.kind === k); return s.length > 0 && <View key={k} style={{ marginBottom: 14 }}><T h={4} w={600} style={{ marginBottom: 2 }}>{KINDS[k]}</T>{s.map((x, i) => <Line key={i}>{x.map >= 0 ? <MapLink id={x.map} /> : x.species ? <MonLink id={x.species} /> : null}<T style={{ flexShrink: 1 }}>{[x.x !== undefined && (k === 'ground' || k === 'hidden' || k === 'berry') && `tile ${x.x}, ${x.y}`, (x.quantity ?? 1) > 1 && `×${x.quantity}`, x.chance && `${x.chance}% chance`, x.note].filter(Boolean).join(', ')}</T></Line>)}</View>; })}
+      {(Object.keys(KINDS) as ItemSourceKind[]).map((k) => { const s = src.filter((x) => x.kind === k); return s.length > 0 && <Sources key={k} kind={k} list={s} />; })}
     </>}</Split>;
+}
+
+/** Everywhere an item turns up in one way, each with a picture of the spot. */
+function Sources({ kind, list }: { kind: ItemSourceKind; list: ItemSource[] }) {
+  const d = useDex(), t = useTheme(), [all, setAll] = useState(false), shown = all ? list : list.slice(0, 6);
+  return <View style={{ marginBottom: 20 }}><T h={4} w={600} style={{ marginBottom: 6 }}>{KINDS[kind]}</T>
+    <View style={{ borderTopWidth: 1, borderColor: t.line }}>{shown.map((x, i) => {
+      // A wild Pokémon has no spot of its own, so show the first place it is met.
+      const homes = x.species && x.map < 0 ? [...(d.foundAt.get(x.species) ?? [])].sort((a, b) => d.order.get(a)! - d.order.get(b)!) : [], map = x.map >= 0 ? x.map : homes[0] ?? -1;
+      const facts = [(x.quantity ?? 1) > 1 && `×${x.quantity}`, x.chance && `${x.chance}% chance`, x.note].filter(Boolean).join(', ');
+      return <View key={i} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 10, borderBottomWidth: 1, borderColor: t.line }}>
+        {map >= 0 && <Spot map={map} x={x.map >= 0 ? x.x : undefined} y={x.y} item={kind === 'ground' || kind === 'hidden' || kind === 'berry' ? x.item : 0} wait={i} />}
+        <View style={{ flex: 1, minWidth: 0, gap: 2 }}>{x.map >= 0 ? <MapLink id={x.map} /> : x.species ? <MonLink id={x.species} /> : null}{!!facts && <T s={15}>{facts}</T>}
+          {homes.length > 0 && <T s={15} c="soft">Found on <MapLink id={homes[0]} />{homes.length > 1 && ` and ${homes.length - 1} more`}</T>}
+          {!!x.species && x.map < 0 && !homes.length && <T s={15} c="soft">Not found in the wild</T>}</View></View>; })}</View>
+    {list.length > shown.length && <Pressable role="button" onPress={() => setAll(true)} style={{ paddingVertical: 12 }}><T w={600} c="accent">Show all {list.length}</T></Pressable>}</View>;
 }
 
 export function Moves({ id }: { id: number | null }) {

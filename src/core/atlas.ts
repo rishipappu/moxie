@@ -52,14 +52,15 @@ export function buildAtlas(rom: Rom, maps: (GameMap & { header: number })[], frl
     return out;
   }
 
-  function picture(m: number, k: number): Bitmap | null {
+  function picture(m: number, k: number, cut?: { x: number; y: number; width: number; height: number }): Bitmap | null {
     const l = layoutOf(m);
     if (!l) return null;
     const p = tileset(l.primary), s = tileset(l.secondary);
     if (!p && !s) return null;
-    const width = l.width * k, height = l.height * k, rgba = new Uint8ClampedArray(width * height * 4).fill(255), pair = `${l.primary}.${l.secondary}`;
-    for (let by = 0; by < l.height; by++) for (let bx = 0; bx < l.width; bx++) {
-      const b = block(p, s, rom.u16(l.data + (by * l.width + bx) * 2) & 0x3ff, k, pair);
+    const x0 = cut?.x ?? 0, y0 = cut?.y ?? 0, across = cut?.width ?? l.width, down = cut?.height ?? l.height;
+    const width = across * k, height = down * k, rgba = new Uint8ClampedArray(width * height * 4).fill(255), pair = `${l.primary}.${l.secondary}`;
+    for (let by = 0; by < down; by++) for (let bx = 0; bx < across; bx++) {
+      const b = block(p, s, rom.u16(l.data + ((by + y0) * l.width + bx + x0) * 2) & 0x3ff, k, pair);
       for (let y = 0; y < k; y++) for (let x = 0; x < k; x++) {
         const o = ((by * k + y) * width + bx * k + x) * 4, i = (y * k + x) * 3;
         rgba[o] = b[i]; rgba[o + 1] = b[i + 1]; rgba[o + 2] = b[i + 2];

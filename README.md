@@ -35,7 +35,7 @@ The project uses Expo SDK 57, the newest that Expo Go on the App Store could ope
 
 - `src/core`: the ROM reader, in plain TypeScript with no screen code. `atlas.ts` stitches the region map, `badges.ts` finds badge names in what leaders say and badge pictures on the trainer card, `bosses.ts` groups teams and finds level caps, `forms.ts` names forms and pairs mega stones, `damage.ts` is the calculator, `thumb.ts` runs small pieces of a game's own code when a hack hides its tables.
 - `src/guides`: the walkthroughs, and `order.ts` with the story order of areas. Unknown hacks get one built from their boss battles.
-- `src/ui`: the screens. `logo.tsx` draws the logo and its power-up. `theme.ts` holds the Scrafty colors in a light and a dark version, and `covers.ts` the library covers. `files.ts` stores ROMs on phones and `files.web.ts` stores them in browsers.
+- `src/ui`: the screens. `wordmark.tsx` draws the name. `theme.ts` holds the Scrafty colors in a light and a dark version, and `covers.ts` the library covers. `files.ts` stores ROMs on phones and `files.web.ts` stores them in browsers.
 - `tools`: scripts that made the data files, and the single-file web build.
 
 ## Good to know

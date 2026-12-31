@@ -5,6 +5,7 @@ import { describe, it } from 'node:test';
 import { expect } from 'expect';
 import { parseRom, type RomData } from '../src/core';
 import { walkthrough } from '../src/guides';
+import { buildDex } from '../src/ui/dex';
 import { storyOrder } from '../src/guides/order';
 
 const cases = [
@@ -50,6 +51,18 @@ for (const c of cases) {
       load(); if (c.species < 1000) return;
       const megas = d.trainers.flatMap((t) => t.party).filter((p) => d.mega(p.species, p.item)); expect(megas.length).toBeGreaterThan(5);
       for (const p of megas) expect(d.species[d.mega(p.species, p.item)].form).toMatch(/Mega|Primal|Ultra/);
+    });
+    it('limits moves to ones a Pokémon can learn', () => {
+      const x = buildDex(new Uint8Array(readFileSync(path))), can = (mon: string) => { const set = x.learnable(x.listed.find((s) => s.name === mon)!.id); return new Set([...set].map((m) => x.moves[m].name)); };
+      const lizard = can('Charizard'); expect(lizard.has('Flamethrower')).toBe(true); expect(lizard.has('Surf')).toBe(false); expect(lizard.size).toBeLessThan(150);
+      expect([...can('Ditto')]).toEqual(['Transform']);
+      expect(can('Scizor').has('Quick Attack')).toBe(true); // known from its days as a Scyther
+    });
+    it('draws the spot an item is found', () => {
+      load(); const s = d.itemSources.find((y) => y.kind === 'ground' && d.atlas.size(y.map)![0] >= 11 && d.atlas.size(y.map)![1] >= 7)!, whole = d.atlas.picture(s.map, 16)!, cut = { x: 2, y: 0, width: 9, height: 7 }, part = d.atlas.picture(s.map, 16, cut)!;
+      expect([part.width, part.height]).toEqual([144, 112]);
+      for (const [px, py] of [[0, 0], [143, 111], [70, 40]]) expect([...part.rgba.slice((py * 144 + px) * 4, (py * 144 + px) * 4 + 3)]).toEqual([...whole.rgba.slice((py * whole.width + px + 32) * 4, (py * whole.width + px + 32) * 4 + 3)]);
+      expect(d.itemSources.filter((y) => y.kind === 'shop').every((y) => y.x !== undefined)).toBe(true);
     });
     it('decodes artwork', () => { load(); for (const id of [1, 25, 150]) { expect(d.art.pokemon(id)).not.toBeNull(); expect(d.art.icon(id)).not.toBeNull(); } });
   });
