@@ -23,7 +23,7 @@ The project uses Expo SDK 57, the newest that Expo Go on the App Store could ope
 
 - `npm run web` starts a local copy.
 - `npm run build:web` writes `build/web` for any static host, and `build/Moxie.html`, a single file that works on its own. It also writes `build/Prototype.html`, the same app inside a drawn phone.
-- The live site is a copy of `build/Moxie.html`, saved as `moxie/index.html` in [rishipappu.github.io](https://github.com/rishipappu/rishipappu.github.io).
+- The live site is a copy of `build/Moxie.html`, saved as `moxie/index.html` in [rishipappu.github.io](https://github.com/rishipappu/rishipappu.github.io), whose build publishes it.
 
 ## Checks
 
